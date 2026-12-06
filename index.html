@@ -697,6 +697,18 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .qic svg{width:27px;height:27px}
 .qic.sm{width:38px;height:38px}.qic.sm svg{width:19px;height:19px}
 #v-home .nextw{margin-bottom:24px}
+/* וריאנטים ומנות בפריטי התפריט ובבורר */
+.vrow{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{min-height:32px;padding:0 11px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink2);font-size:12.5px;font-weight:700;white-space:nowrap}
+.vchip[aria-pressed=true]{background:var(--goldSoft);border-color:rgba(212,175,55,.6);color:var(--gold)}
+.prow .vchip{min-height:28px;font-size:11.5px;font-weight:600}
+.cgroup{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}
+.cgroup .cfn small{color:var(--mute)}
+.cvars{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cvar{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);text-align:start}
+.cvar b{font-size:14px;color:var(--gold)}
+.cvar small{font-size:11px;color:var(--ink2);line-height:1.35}
+.cvar:active{background:var(--goldSoft)}
 /* התחברות */
 body.auth-mode .tabs{display:none}
 #v-auth{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
@@ -772,6 +784,17 @@ body.auth-mode .tabs{display:none}
 /* ============================================================
    GYM – מודל נתונים, ברירות מחדל ומאגר מזון
    ============================================================ */
+/** שמות קבוצות הווריאנטים, כפי שמוצגים בבורר */
+const GROUPS = {
+    egg: 'ביצה',
+    bread: 'לחמים ופיתות',
+    steak: 'סטייק בקר',
+    tuna: 'טונה',
+    fish: 'דג אפוי',
+    cottage: 'קוטג׳',
+    rice: 'אורז',
+    oil: 'שמן זית',
+};
 const TAGS = {
     protein: 'עתיר חלבון',
     meat: 'בשרי',
@@ -784,14 +807,15 @@ const TAGS = {
 const TAG_ORDER = ['protein', 'meat', 'dairy', 'parve', 'lowcarb', 'pre', 'post'];
 const CATS = {
     protein: 'חלבונים',
-    dairy: 'מוצרי חלב',
-    carbs: 'פחמימות',
+    carbs: 'לחמים ופחמימות',
+    dairy: 'מוצרי חלב וביצים',
+    snack: 'חטיפים ואבקות',
+    fruitfat: 'פירות ושומנים',
     veg: 'ירקות',
-    fruit: 'פירות',
-    fat: 'שומנים ואגוזים',
-    snack: 'חטיפים ותוספים',
 };
-const CAT_ORDER = ['protein', 'dairy', 'carbs', 'veg', 'fruit', 'fat', 'snack'];
+const CAT_ORDER = ['protein', 'carbs', 'dairy', 'snack', 'fruitfat', 'veg'];
+/** המרת קטגוריות מגרסאות קודמות (מזונות שהמשתמש יצר) */
+const LEGACY_CAT = { fruit: 'fruitfat', fat: 'fruitfat' };
 const GOALS = {
     cut: { label: 'חיטוב', proteinPerKg: 2.2, kcalPerKg: 26, fatPerKg: 0.8, desc: 'גירעון קלורי מתון ושמירה על מסת שריר' },
     maintain: { label: 'תחזוקה', proteinPerKg: 1.8, kcalPerKg: 31, fatPerKg: 0.9, desc: 'שמירה על המשקל הנוכחי' },
@@ -863,71 +887,86 @@ const PHASE_SPLITS = [
             ex('p_d4', 'תאומים בישיבה', 'תאומים', 4, '12–15', 45),
         ] },
 ];
-/* ---------- מאגר מזון (ערכים ל-100 ג׳ או ליחידה) ---------- */
-function food(id, name, cat, unit, def, step, kcal, p, c, f, tags, unitName) {
-    return { id, name, cat, unit, def, step, kcal, p, c, f, tags, unitName };
+/* ---------- מאגר מזון (ערכים ל-100 ג׳ או ליחידה) ----------
+   ערכים ממוצעים לפי טבלאות תזונה מקובלות ותוויות של מוצרים נפוצים בישראל. */
+function food(id, name, cat, unit, def, step, kcal, p, c, f, tags, unitName, extra = {}) {
+    return Object.assign({ id, name, cat, unit, def, step, kcal, p, c, f, tags, unitName }, extra);
 }
+const P100 = { l: '100 ג׳', a: 100 };
 const FOODS = [
-    // חלבונים
-    food('chicken', 'חזה עוף (מבושל)', 'protein', 'g', 150, 10, 165, 31, 0, 3.6, ['protein', 'meat', 'lowcarb', 'post']),
-    food('turkey', 'חזה הודו (מבושל)', 'protein', 'g', 150, 10, 135, 30, 0, 1, ['protein', 'meat', 'lowcarb', 'post']),
-    food('thigh', 'פרגית (מבושלת)', 'protein', 'g', 150, 10, 209, 26, 0, 11, ['protein', 'meat', 'lowcarb']),
-    food('beef5', 'בקר טחון 5% (מבושל)', 'protein', 'g', 150, 10, 170, 26, 0, 7, ['protein', 'meat', 'lowcarb']),
-    food('entrecote', 'סטייק אנטריקוט', 'protein', 'g', 200, 10, 271, 25, 0, 19, ['protein', 'meat', 'lowcarb']),
-    food('salmon', 'סלמון אפוי', 'protein', 'g', 150, 10, 206, 22, 0, 12, ['protein', 'parve', 'lowcarb']),
-    food('tuna', 'טונה במים (מסוננת)', 'protein', 'g', 100, 10, 116, 26, 0, 1, ['protein', 'parve', 'lowcarb', 'post']),
-    food('tilapia', 'פילה אמנון', 'protein', 'g', 150, 10, 128, 26, 0, 2.7, ['protein', 'parve', 'lowcarb']),
-    food('egg', 'ביצה L', 'protein', 'u', 2, 1, 78, 6.3, 0.6, 5.3, ['protein', 'parve', 'lowcarb'], 'ביצה'),
-    food('eggwhite', 'חלבון ביצה', 'protein', 'g', 100, 10, 52, 11, 0.7, 0.2, ['protein', 'parve', 'lowcarb', 'post']),
-    food('tofu', 'טופו', 'protein', 'g', 150, 10, 144, 15, 3, 9, ['protein', 'parve', 'lowcarb']),
-    // מוצרי חלב
-    food('cottage', 'קוטג׳ 5%', 'dairy', 'g', 125, 25, 95, 11, 3, 5, ['protein', 'dairy', 'lowcarb']),
-    food('proyog', 'יוגורט חלבון', 'dairy', 'g', 200, 50, 60, 10, 4.5, 0.2, ['protein', 'dairy', 'post']),
-    food('greek', 'יוגורט יווני 2%', 'dairy', 'g', 150, 50, 73, 10, 4, 2, ['protein', 'dairy']),
-    food('white5', 'גבינה לבנה 5%', 'dairy', 'g', 100, 25, 98, 9, 3.5, 5, ['dairy', 'lowcarb']),
-    food('bulgarit', 'גבינה בולגרית 5%', 'dairy', 'g', 50, 10, 120, 17, 1, 5, ['protein', 'dairy', 'lowcarb']),
-    food('yellow9', 'גבינה צהובה 9%', 'dairy', 'g', 40, 10, 215, 32, 1, 9, ['protein', 'dairy', 'lowcarb']),
-    food('milk1', 'חלב 1%', 'dairy', 'g', 250, 50, 42, 3.4, 4.8, 1, ['dairy']),
-    food('whey', 'אבקת חלבון', 'dairy', 'u', 1, 0.5, 120, 24, 3, 1.5, ['protein', 'dairy', 'lowcarb', 'post'], 'סקופ'),
-    // פחמימות
-    food('rice', 'אורז לבן (מבושל)', 'carbs', 'g', 200, 10, 130, 2.7, 28, 0.3, ['parve', 'pre', 'post']),
-    food('brownrice', 'אורז מלא (מבושל)', 'carbs', 'g', 200, 10, 112, 2.3, 23.5, 0.8, ['parve']),
-    food('pasta', 'פסטה (מבושלת)', 'carbs', 'g', 200, 10, 158, 5.8, 31, 0.9, ['parve', 'pre']),
-    food('quinoa', 'קינואה (מבושלת)', 'carbs', 'g', 180, 10, 120, 4.4, 21, 1.9, ['parve']),
-    food('sweetpotato', 'בטטה אפויה', 'carbs', 'g', 200, 10, 90, 2, 21, 0.2, ['parve', 'pre']),
-    food('potato', 'תפוח אדמה אפוי', 'carbs', 'g', 200, 10, 93, 2.5, 21, 0.1, ['parve', 'post']),
-    food('oats', 'שיבולת שועל', 'carbs', 'g', 50, 10, 389, 16.9, 66, 6.9, ['parve', 'pre']),
-    food('bread', 'לחם מלא', 'carbs', 'u', 2, 1, 75, 3.5, 13, 1, ['parve'], 'פרוסה'),
-    food('pita', 'פיתה', 'carbs', 'u', 1, 0.5, 165, 5.5, 33, 0.7, ['parve', 'pre'], 'פיתה'),
+    /* ===== חלבונים: עוף, בשר ודגים (100 ג׳ מבושל) ===== */
+    food('chicken', 'חזה עוף (מבושל)', 'protein', 'g', 150, 10, 165, 31, 0, 3.6, ['protein', 'meat', 'lowcarb', 'post'], undefined, { portions: [P100, { l: 'מנה 150 ג׳', a: 150 }, { l: 'מנה גדולה 200 ג׳', a: 200 }] }),
+    food('turkey', 'חזה הודו (מבושל)', 'protein', 'g', 150, 10, 135, 30, 0, 1, ['protein', 'meat', 'lowcarb', 'post'], undefined, { portions: [P100, { l: '150 ג׳', a: 150 }] }),
+    food('thigh', 'פרגית (מבושלת)', 'protein', 'g', 150, 10, 209, 26, 0, 11, ['protein', 'meat', 'lowcarb'], undefined, { portions: [P100, { l: '150 ג׳', a: 150 }] }),
+    food('beef5', 'בקר טחון 5% (מבושל)', 'protein', 'g', 150, 10, 170, 26, 0, 7, ['protein', 'meat', 'lowcarb'], undefined, { portions: [P100, { l: '150 ג׳', a: 150 }] }),
+    food('steak_lean', 'סטייק בקר רזה (מבושל)', 'protein', 'g', 200, 10, 180, 29, 0, 7, ['protein', 'meat', 'lowcarb'], undefined, { group: 'steak', vlabel: 'רזה', portions: [P100, { l: 'סטייק 200 ג׳', a: 200 }, { l: 'סטייק 300 ג׳', a: 300 }] }),
+    food('sinta', 'סינטה (מבושלת)', 'protein', 'g', 200, 10, 205, 29, 0, 9.5, ['protein', 'meat', 'lowcarb'], undefined, { group: 'steak', vlabel: 'סינטה', portions: [P100, { l: 'סטייק 200 ג׳', a: 200 }, { l: 'סטייק 300 ג׳', a: 300 }] }),
+    food('entrecote', 'אנטריקוט (מבושל)', 'protein', 'g', 200, 10, 285, 25, 0, 20.5, ['protein', 'meat', 'lowcarb'], undefined, { group: 'steak', vlabel: 'אנטריקוט', portions: [P100, { l: 'סטייק 200 ג׳', a: 200 }, { l: 'סטייק 300 ג׳', a: 300 }] }),
+    food('tuna', 'טונה במים (מסוננת)', 'protein', 'g', 110, 10, 116, 26, 0, 1, ['protein', 'parve', 'lowcarb', 'post'], undefined, { group: 'tuna', vlabel: 'במים', portions: [{ l: 'קופסה מסוננת 110 ג׳', a: 110 }, P100] }),
+    food('tuna_oil', 'טונה בשמן (מסוננת)', 'protein', 'g', 110, 10, 198, 29, 0, 8.2, ['protein', 'parve', 'lowcarb'], undefined, { group: 'tuna', vlabel: 'בשמן', portions: [{ l: 'קופסה מסוננת 110 ג׳', a: 110 }, P100] }),
+    food('salmon', 'סלמון אפוי', 'protein', 'g', 150, 10, 206, 22, 0, 12, ['protein', 'parve', 'lowcarb'], undefined, { group: 'fish', vlabel: 'סלמון', portions: [P100, { l: 'פילה 150 ג׳', a: 150 }] }),
+    food('bori', 'דג בורי אפוי', 'protein', 'g', 150, 10, 150, 24.8, 0, 4.9, ['protein', 'parve', 'lowcarb'], undefined, { group: 'fish', vlabel: 'בורי', portions: [P100, { l: 'פילה 150 ג׳', a: 150 }, { l: 'דג שלם 250 ג׳', a: 250 }] }),
+    food('lavrak', 'דג לברק אפוי', 'protein', 'g', 150, 10, 124, 23.6, 0, 2.6, ['protein', 'parve', 'lowcarb'], undefined, { group: 'fish', vlabel: 'לברק', portions: [P100, { l: 'פילה 150 ג׳', a: 150 }, { l: 'דג שלם 250 ג׳', a: 250 }] }),
+    food('tilapia', 'פילה אמנון אפוי', 'protein', 'g', 150, 10, 128, 26, 0, 2.7, ['protein', 'parve', 'lowcarb'], undefined, { group: 'fish', vlabel: 'אמנון', portions: [P100, { l: 'פילה 150 ג׳', a: 150 }] }),
+    food('tofu', 'טופו', 'protein', 'g', 150, 10, 144, 15, 3, 9, ['protein', 'parve', 'lowcarb'], undefined, { portions: [P100, { l: 'חצי חבילה 150 ג׳', a: 150 }] }),
+    /* ===== לחמים ופחמימות ===== */
+    food('bread', 'לחם מלא', 'carbs', 'u', 2, 1, 75, 3.5, 13, 1, ['parve'], 'פרוסה', { group: 'bread', vlabel: 'מלא' }),
+    food('bread_spelt', 'לחם כוסמין', 'carbs', 'u', 2, 1, 78, 3.3, 14, 0.9, ['parve'], 'פרוסה', { group: 'bread', vlabel: 'כוסמין' }),
+    food('bread_dark', 'לחם שחור / אחיד', 'carbs', 'u', 2, 1, 72, 2.7, 14, 0.6, ['parve'], 'פרוסה', { group: 'bread', vlabel: 'שחור / אחיד' }),
+    food('pita', 'פיתה לבנה', 'carbs', 'u', 1, 0.5, 240, 8, 49, 1.2, ['parve', 'pre'], 'פיתה', { group: 'bread', vlabel: 'פיתה', portions: [{ l: 'חצי פיתה', a: 0.5 }, { l: 'פיתה שלמה', a: 1 }] }),
+    food('rice', 'אורז לבן / בסמטי (מבושל)', 'carbs', 'g', 200, 10, 130, 2.7, 28, 0.3, ['parve', 'pre', 'post'], undefined, { group: 'rice', vlabel: 'לבן / בסמטי', portions: [P100, { l: 'כוס 160 ג׳', a: 160 }, { l: 'מנה 200 ג׳', a: 200 }] }),
+    food('brownrice', 'אורז מלא (מבושל)', 'carbs', 'g', 200, 10, 112, 2.3, 23.5, 0.8, ['parve'], undefined, { group: 'rice', vlabel: 'מלא', portions: [P100, { l: 'כוס 160 ג׳', a: 160 }, { l: 'מנה 200 ג׳', a: 200 }] }),
+    food('oats', 'שיבולת שועל', 'carbs', 'g', 50, 10, 389, 16.9, 66, 6.9, ['parve', 'pre'], undefined, { portions: [{ l: '50 ג׳', a: 50 }, { l: '80 ג׳', a: 80 }, P100] }),
+    food('pasta', 'פסטה (מבושלת)', 'carbs', 'g', 200, 10, 158, 5.8, 31, 0.9, ['parve', 'pre'], undefined, { portions: [P100, { l: 'מנה 200 ג׳', a: 200 }] }),
+    food('quinoa', 'קינואה (מבושלת)', 'carbs', 'g', 180, 10, 120, 4.4, 21, 1.9, ['parve'], undefined, { portions: [P100, { l: 'כוס 185 ג׳', a: 185 }] }),
+    food('sweetpotato', 'בטטה אפויה', 'carbs', 'g', 200, 10, 90, 2, 21, 0.2, ['parve', 'pre'], undefined, { portions: [P100, { l: 'בטטה בינונית 150 ג׳', a: 150 }] }),
+    food('potato', 'תפוח אדמה אפוי', 'carbs', 'g', 200, 10, 93, 2.5, 21, 0.1, ['parve', 'post'], undefined, { portions: [P100, { l: 'בינוני 170 ג׳', a: 170 }] }),
+    food('couscous', 'קוסקוס (מבושל)', 'carbs', 'g', 180, 10, 112, 3.8, 23, 0.2, ['parve'], undefined, { portions: [P100, { l: 'כוס 160 ג׳', a: 160 }] }),
+    food('bulgur', 'בורגול (מבושל)', 'carbs', 'g', 180, 10, 83, 3, 18.6, 0.2, ['parve'], undefined, { portions: [P100, { l: 'כוס 180 ג׳', a: 180 }] }),
+    food('lentils', 'עדשים (מבושלות)', 'carbs', 'g', 150, 10, 116, 9, 20, 0.4, ['parve'], undefined, { portions: [P100, { l: 'כוס 200 ג׳', a: 200 }] }),
+    food('chickpeas', 'גרגירי חומוס (מבושלים)', 'carbs', 'g', 150, 10, 164, 8.9, 27, 2.6, ['parve'], undefined, { portions: [P100, { l: 'כוס 165 ג׳', a: 165 }] }),
     food('ricecake', 'פריכית אורז', 'carbs', 'u', 3, 1, 35, 0.8, 7.3, 0.3, ['parve', 'pre'], 'פריכית'),
-    food('couscous', 'קוסקוס (מבושל)', 'carbs', 'g', 180, 10, 112, 3.8, 23, 0.2, ['parve']),
-    food('bulgur', 'בורגול (מבושל)', 'carbs', 'g', 180, 10, 83, 3, 18.6, 0.2, ['parve']),
-    food('lentils', 'עדשים (מבושלות)', 'carbs', 'g', 150, 10, 116, 9, 20, 0.4, ['parve']),
-    food('chickpeas', 'גרגירי חומוס (מבושלים)', 'carbs', 'g', 150, 10, 164, 8.9, 27, 2.6, ['parve']),
-    // ירקות
-    food('salad', 'סלט ירקות קצוץ', 'veg', 'g', 150, 25, 20, 1, 4, 0.2, ['parve', 'lowcarb']),
-    food('broccoli', 'ברוקולי מאודה', 'veg', 'g', 150, 25, 35, 2.4, 7, 0.4, ['parve', 'lowcarb']),
-    food('greenbeans', 'שעועית ירוקה', 'veg', 'g', 150, 25, 31, 1.8, 7, 0.2, ['parve', 'lowcarb']),
-    food('cucumber', 'מלפפון', 'veg', 'g', 100, 25, 15, 0.7, 3.6, 0.1, ['parve', 'lowcarb']),
-    food('tomato', 'עגבנייה', 'veg', 'g', 100, 25, 18, 0.9, 3.9, 0.2, ['parve', 'lowcarb']),
-    food('peppers', 'פלפל אדום', 'veg', 'g', 100, 25, 31, 1, 6, 0.3, ['parve', 'lowcarb']),
-    // פירות
-    food('banana', 'בננה', 'fruit', 'u', 1, 1, 105, 1.3, 27, 0.4, ['parve', 'pre'], 'בננה'),
-    food('apple', 'תפוח', 'fruit', 'u', 1, 1, 95, 0.5, 25, 0.3, ['parve', 'pre'], 'תפוח'),
-    food('dates', 'תמר מג׳הול', 'fruit', 'u', 2, 1, 66, 0.4, 18, 0, ['parve', 'pre', 'post'], 'תמר'),
-    food('strawberry', 'תותים', 'fruit', 'g', 150, 25, 32, 0.7, 7.7, 0.3, ['parve', 'lowcarb']),
-    food('blueberry', 'אוכמניות', 'fruit', 'g', 100, 25, 57, 0.7, 14.5, 0.3, ['parve']),
-    // שומנים ואגוזים
-    food('olive', 'שמן זית', 'fat', 'u', 1, 0.5, 119, 0, 0, 13.5, ['parve', 'lowcarb'], 'כף'),
-    food('tahini', 'טחינה גולמית', 'fat', 'u', 1, 0.5, 90, 2.6, 3, 8, ['parve', 'lowcarb'], 'כף'),
-    food('avocado', 'אבוקדו', 'fat', 'g', 70, 10, 160, 2, 8.5, 14.7, ['parve', 'lowcarb']),
-    food('almonds', 'שקדים', 'fat', 'g', 25, 5, 579, 21, 22, 50, ['parve', 'lowcarb']),
-    food('walnuts', 'אגוזי מלך', 'fat', 'g', 20, 5, 654, 15, 14, 65, ['parve', 'lowcarb']),
-    food('pb', 'חמאת בוטנים', 'fat', 'u', 1, 0.5, 94, 4, 3, 8, ['parve', 'lowcarb'], 'כף'),
-    // חטיפים ותוספים
-    food('protbar', 'חטיף חלבון', 'snack', 'u', 1, 1, 200, 20, 20, 7, ['protein', 'dairy', 'post'], 'חטיף'),
-    food('darkchoc', 'שוקולד מריר 70%', 'snack', 'g', 20, 10, 598, 7.8, 46, 43, ['parve']),
+    /* ===== מוצרי חלב וביצים ===== */
+    food('egg_s', 'ביצה S', 'dairy', 'u', 2, 1, 54, 4.3, 0.3, 3.7, ['protein', 'parve', 'lowcarb'], 'ביצה', { group: 'egg', vlabel: 'S' }),
+    food('egg_m', 'ביצה M', 'dairy', 'u', 2, 1, 63, 5.0, 0.4, 4.3, ['protein', 'parve', 'lowcarb'], 'ביצה', { group: 'egg', vlabel: 'M' }),
+    food('egg', 'ביצה L', 'dairy', 'u', 2, 1, 78, 6.3, 0.4, 5.3, ['protein', 'parve', 'lowcarb'], 'ביצה', { group: 'egg', vlabel: 'L' }),
+    food('eggwhite', 'חלבון ביצה', 'dairy', 'g', 100, 10, 52, 11, 0.7, 0.2, ['protein', 'parve', 'lowcarb', 'post'], undefined, { portions: [{ l: 'חלבון אחד 33 ג׳', a: 33 }, P100] }),
+    food('cottage', 'קוטג׳ 5%', 'dairy', 'g', 125, 25, 97, 11, 3.5, 5, ['protein', 'dairy', 'lowcarb'], undefined, { group: 'cottage', vlabel: '5%', portions: [P100, { l: 'חצי גביע 125 ג׳', a: 125 }, { l: 'גביע 250 ג׳', a: 250 }] }),
+    food('cottage3', 'קוטג׳ 3%', 'dairy', 'g', 125, 25, 78, 11, 3.5, 3, ['protein', 'dairy', 'lowcarb'], undefined, { group: 'cottage', vlabel: '3%', portions: [P100, { l: 'חצי גביע 125 ג׳', a: 125 }, { l: 'גביע 250 ג׳', a: 250 }] }),
+    food('yellow9', 'גבינה צהובה 9%', 'dairy', 'g', 28, 14, 215, 32, 1, 9, ['protein', 'dairy', 'lowcarb'], undefined, { portions: [{ l: 'פרוסה 28 ג׳', a: 28 }, { l: '2 פרוסות', a: 56 }, P100] }),
+    food('proyog', 'יוגורט חלבון', 'dairy', 'g', 200, 50, 60, 10, 4.5, 0.2, ['protein', 'dairy', 'post'], undefined, { portions: [{ l: 'גביע 200 ג׳', a: 200 }, P100] }),
+    food('greek', 'יוגורט יווני 2%', 'dairy', 'g', 150, 50, 73, 10, 4, 2, ['protein', 'dairy'], undefined, { portions: [{ l: 'גביע 150 ג׳', a: 150 }, P100] }),
+    food('white5', 'גבינה לבנה 5%', 'dairy', 'g', 100, 25, 98, 9, 3.5, 5, ['dairy', 'lowcarb'], undefined, { portions: [P100, { l: 'גביע 250 ג׳', a: 250 }] }),
+    food('bulgarit', 'גבינה בולגרית 5%', 'dairy', 'g', 50, 10, 120, 17, 1, 5, ['protein', 'dairy', 'lowcarb'], undefined, { portions: [{ l: '50 ג׳', a: 50 }, P100] }),
+    food('milk1', 'חלב 1%', 'dairy', 'g', 250, 50, 42, 3.4, 4.8, 1, ['dairy'], undefined, { portions: [{ l: 'כוס 250 מ״ל', a: 250 }, P100] }),
+    /* ===== חטיפים ואבקות ===== */
+    food('whey', 'אבקת חלבון (סקופ ~30 ג׳)', 'snack', 'u', 1, 0.5, 120, 24, 3, 1.5, ['protein', 'dairy', 'lowcarb', 'post'], 'סקופ'),
+    food('protbar', 'חטיף חלבון PRO', 'snack', 'u', 1, 1, 200, 20, 20, 7, ['protein', 'dairy', 'post'], 'חטיף'),
+    food('darkchoc', 'שוקולד מריר 70%', 'snack', 'g', 20, 10, 598, 7.8, 46, 43, ['parve'], undefined, { portions: [{ l: 'קוביה 10 ג׳', a: 10 }, { l: '2 שורות 20 ג׳', a: 20 }] }),
     food('honey', 'דבש', 'snack', 'u', 1, 0.5, 64, 0, 17, 0, ['parve', 'pre'], 'כפית'),
+    /* ===== פירות ושומנים ===== */
+    food('apple_g', 'תפוח עץ', 'fruitfat', 'g', 182, 10, 52, 0.3, 14, 0.2, ['parve', 'pre'], undefined, { portions: [{ l: 'תפוח בינוני 182 ג׳', a: 182 }, P100] }),
+    food('banana_g', 'בננה', 'fruitfat', 'g', 118, 10, 89, 1.1, 23, 0.3, ['parve', 'pre'], undefined, { portions: [{ l: 'בננה בינונית 118 ג׳', a: 118 }, P100] }),
+    food('dates', 'תמר מג׳הול', 'fruitfat', 'u', 2, 1, 66, 0.4, 18, 0, ['parve', 'pre', 'post'], 'תמר'),
+    food('strawberry', 'תותים', 'fruitfat', 'g', 150, 25, 32, 0.7, 7.7, 0.3, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'כוס 150 ג׳', a: 150 }, P100] }),
+    food('blueberry', 'אוכמניות', 'fruitfat', 'g', 100, 25, 57, 0.7, 14.5, 0.3, ['parve'], undefined, { portions: [P100, { l: 'כוס 150 ג׳', a: 150 }] }),
+    food('olive', 'שמן זית (כף)', 'fruitfat', 'u', 1, 0.5, 119, 0, 0, 13.5, ['parve', 'lowcarb'], 'כף', { group: 'oil', vlabel: 'כף' }),
+    food('olive_tsp', 'שמן זית (כפית)', 'fruitfat', 'u', 1, 1, 40, 0, 0, 4.5, ['parve', 'lowcarb'], 'כפית', { group: 'oil', vlabel: 'כפית' }),
+    food('avocado', 'אבוקדו', 'fruitfat', 'g', 75, 5, 160, 2, 8.5, 14.7, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'חצי אבוקדו 75 ג׳', a: 75 }, P100] }),
+    food('tahini', 'טחינה גולמית', 'fruitfat', 'u', 1, 0.5, 90, 2.6, 3, 8, ['parve', 'lowcarb'], 'כף'),
+    food('almonds', 'שקדים', 'fruitfat', 'g', 25, 5, 579, 21, 22, 50, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'חופן 25 ג׳', a: 25 }, P100] }),
+    food('walnuts', 'אגוזי מלך', 'fruitfat', 'g', 20, 5, 654, 15, 14, 65, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'חופן 20 ג׳', a: 20 }, P100] }),
+    food('pb', 'חמאת בוטנים', 'fruitfat', 'u', 1, 0.5, 94, 4, 3, 8, ['parve', 'lowcarb'], 'כף'),
+    /* ===== ירקות ===== */
+    food('salad', 'סלט ירקות קצוץ', 'veg', 'g', 150, 25, 20, 1, 4, 0.2, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'קערה 150 ג׳', a: 150 }, { l: 'קערה גדולה 250 ג׳', a: 250 }] }),
+    food('broccoli', 'ברוקולי מאודה', 'veg', 'g', 150, 25, 35, 2.4, 7, 0.4, ['parve', 'lowcarb'], undefined, { portions: [P100, { l: 'כוס 150 ג׳', a: 150 }] }),
+    food('greenbeans', 'שעועית ירוקה', 'veg', 'g', 150, 25, 31, 1.8, 7, 0.2, ['parve', 'lowcarb']),
+    food('cucumber', 'מלפפון', 'veg', 'g', 100, 25, 15, 0.7, 3.6, 0.1, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'מלפפון 100 ג׳', a: 100 }] }),
+    food('tomato', 'עגבנייה', 'veg', 'g', 100, 25, 18, 0.9, 3.9, 0.2, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'עגבנייה 120 ג׳', a: 120 }] }),
+    food('peppers', 'פלפל אדום', 'veg', 'g', 100, 25, 31, 1, 6, 0.3, ['parve', 'lowcarb']),
+    /* ===== פריטים מגרסאות קודמות (נשמרים לתאימות, לא מוצגים בקטלוג) ===== */
+    food('banana', 'בננה', 'fruitfat', 'u', 1, 1, 105, 1.3, 27, 0.4, ['parve', 'pre'], 'בננה', { hidden: true }),
+    food('apple', 'תפוח', 'fruitfat', 'u', 1, 1, 95, 0.5, 25, 0.3, ['parve', 'pre'], 'תפוח', { hidden: true }),
 ];
 function mi(foodId, amount) {
     return { id: 'mi_' + foodId + '_' + Math.random().toString(36).slice(2, 7), foodId, amount, eaten: false };
@@ -939,8 +978,8 @@ function emptyMeals() {
 function defaultMeals() {
     return [
         { id: 'm1', name: 'ארוחת בוקר', items: [mi('egg', 2), mi('bread', 2), mi('cottage', 125), mi('salad', 150)] },
-        { id: 'm2', name: 'ארוחת ביניים', items: [mi('proyog', 200), mi('apple', 1)] },
-        { id: 'm3', name: 'טרום אימון', items: [mi('oats', 50), mi('banana', 1)] },
+        { id: 'm2', name: 'ארוחת ביניים', items: [mi('proyog', 200), mi('apple_g', 182)] },
+        { id: 'm3', name: 'טרום אימון', items: [mi('oats', 50), mi('banana_g', 118)] },
         { id: 'm4', name: 'אחרי אימון', items: [mi('whey', 1), mi('dates', 2)] },
         { id: 'm5', name: 'ארוחת צהריים', items: [mi('chicken', 200), mi('rice', 200), mi('broccoli', 150), mi('olive', 1)] },
         { id: 'm6', name: 'ארוחת ערב', items: [mi('salmon', 150), mi('sweetpotato', 200), mi('salad', 150)] },
@@ -1064,7 +1103,7 @@ function defaultMeals() {
     let weightGoal = load(K.weightGoal, 0);
     let nutri = load(K.nutri, { goal: 'cut', fallbackKg: 0, override: null, date: todayStr() });
     let meals = load(K.meals, emptyMeals());
-    let customFoods = load(K.foods, []);
+    let customFoods = load(K.foods, []).map(f => (LEGACY_CAT[f.cat] ? Object.assign({}, f, { cat: LEGACY_CAT[f.cat] }) : f));
     let stepLog = load(K.steps, {});
     /** מצביע הסבב: היום האחרון שהושלם ומיקומו ברשימה ברגע הסיום */
     let rotation = load(K.rotation, null);
@@ -2181,6 +2220,11 @@ function defaultMeals() {
       ${items.length ? items.map(it => renderItem(m, it)).join('') : `<p class="muted pad">${m.items.length ? 'אין פריטים עם התגית הזו בארוחה.' : 'אין פריטים בארוחה.'}</p>`}
       <button class="addrow" data-act="addFood" data-meal="${m.id}">${icon('plus')}הוספת מזון</button></section>`;
     }
+    /** כל הווריאנטים של אותה קבוצה (ביצה S/M/L וכו׳), בסדר הקטלוג */
+    const variantsOf = (f) => (f.group ? allFoods().filter(x => x.group === f.group && !x.hidden) : []);
+    /** כמות מתאימה כשמחליפים וריאנט: שומרים את הכמות אם היחידה זהה, אחרת ברירת המחדל */
+    const amountForVariant = (from, to, amount) => from.unit === to.unit && (from.unitName || '') === (to.unitName || '') ? amount : to.def;
+    const foodMatches = (f, q) => !q || f.name.includes(q) || (!!f.group && (GROUPS[f.group] || '').includes(q)) || (!!f.vlabel && f.vlabel.includes(q));
     function renderItem(m, it) {
         const f = foodById(it.foodId);
         if (!f)
@@ -2191,6 +2235,8 @@ function defaultMeals() {
       <div class="fb">
         <div class="fn"><b>${esc(f.name)}</b><div class="tags">${tagBadges(f.tags)}</div></div>
         <div class="fm"><span><b>${fmt(Math.round(x.kcal))}</b> קק״ל</span><span>ח׳ <b>${fmt(x.p, 1)}</b></span><span>פ׳ <b>${fmt(x.c, 1)}</b></span><span>ש׳ <b>${fmt(x.f, 1)}</b></span></div>
+        ${variantsOf(f).length > 1 ? `<div class="vrow" role="group" aria-label="סוג">${variantsOf(f).map(v => `<button class="vchip" data-act="variant" data-meal="${m.id}" data-id="${it.id}" data-f="${v.id}" aria-pressed="${v.id === f.id}">${esc(v.vlabel || v.name)}</button>`).join('')}</div>` : ''}
+        ${f.portions && f.portions.length ? `<div class="vrow prow" role="group" aria-label="מנה">${f.portions.map(pt => `<button class="vchip" data-act="portion" data-meal="${m.id}" data-id="${it.id}" data-a="${pt.a}" aria-pressed="${Math.abs(pt.a - it.amount) < 0.01}">${esc(pt.l)}</button>`).join('')}</div>` : ''}
         <div class="fc">
           <div class="adj"><button data-act="amt" data-meal="${m.id}" data-id="${it.id}" data-d="1" aria-label="הגדלת כמות">${icon('plus')}</button><span>${amountLabel(f, it.amount)}</span><button data-act="amt" data-meal="${m.id}" data-id="${it.id}" data-d="-1" aria-label="הקטנת כמות">${icon('minus')}</button></div>
           <button class="swap" data-act="swap" data-meal="${m.id}" data-id="${it.id}">${icon('swap')}בחירה</button>
@@ -2233,7 +2279,7 @@ function defaultMeals() {
         openModal(`<div class="pnl chooser"><h2>${chooser.mode === 'swap' ? 'בחירת חלופה' : 'הוספת מזון'}</h2>
       ${ref ? `<p class="muted">מחליף את <b>${esc(ref.name)}</b> · הכמויות מחושבות לפי ערך קלורי דומה (${fmt(Math.round(ref.kcal))} קק״ל)</p>` : '<p class="muted">בחר מזון מהמאגר או צור מזון משלך.</p>'}
       <input class="inp" type="search" data-in="chQ" placeholder="חיפוש מזון…" value="${esc(chooser.q)}">
-      <div class="chips filt"><button class="chipb" data-act="chCat" data-c="" aria-pressed="${chooser.cat === ''}">כל הקטגוריות</button>${CAT_ORDER.map(c => `<button class="chipb" data-act="chCat" data-c="${c}" aria-pressed="${chooser.cat === c}">${CATS[c]}</button>`).join('')}</div>
+      <div class="chips filt"><button class="chipb" data-act="chCat" data-c="" aria-pressed="${chooser.cat === ''}">הכל</button>${CAT_ORDER.map(c => `<button class="chipb" data-act="chCat" data-c="${c}" aria-pressed="${chooser.cat === c}">${CATS[c]}</button>`).join('')}</div>
       <div class="chips filt">${TAG_ORDER.map(k => `<button class="chipb t-${k}" data-act="chTag" data-t="${k}" aria-pressed="${chooser.tag === k}">${TAGS[k]}</button>`).join('')}</div>
       <div class="chlist" id="chList"></div>
       <div class="btns"><button class="btn" data-act="customFood">${icon('plus')}מזון חדש</button><button class="btn" data-act="closeModal">סגירה</button></div></div>`, () => { chooser = null; });
@@ -2245,21 +2291,35 @@ function defaultMeals() {
             return;
         const ref = chooserRef();
         const q = chooser.q.trim();
-        const list = allFoods().filter(f => (!!q || !chooser.cat || f.cat === chooser.cat) && (!chooser.tag || f.tags.includes(chooser.tag)) && (!q || f.name.includes(q)));
+        const list = allFoods().filter(f => !f.hidden && (!!q || !chooser.cat || f.cat === chooser.cat) && (!chooser.tag || f.tags.includes(chooser.tag)) && foodMatches(f, q));
         if (!list.length) {
             box.innerHTML = '<p class="muted pad">לא נמצאו מזונות. נסה חיפוש אחר או צור מזון חדש.</p>';
             return;
         }
-        const groups = CAT_ORDER.map(c => ({ c, items: list.filter(f => f.cat === c) })).filter(g => g.items.length);
-        box.innerHTML = groups.map(g => `<h4>${CATS[g.c]}</h4>` + g.items.map(f => {
-            const a = ref ? eqAmount(f, ref.kcal) : f.def;
-            const x = macrosOf(f, a);
-            return `<div class="cf"><button class="cfm" data-act="pickFood" data-f="${f.id}" data-a="${a}">
-        <span class="cfn"><b>${esc(f.name)}${f.custom ? ' <small class="mine">שלי</small>' : ''}</b><span class="tags">${tagBadges(f.tags)}</span>
-        <small>${amountLabel(f, a)} · ${fmt(Math.round(x.kcal))} קק״ל · ח׳ ${fmt(x.p, 1)} · פ׳ ${fmt(x.c, 1)} · ש׳ ${fmt(x.f, 1)}</small></span>
-        <span class="pick">בחר</span></button>
-        ${f.custom ? `<div class="cfx"><button class="ib sm" data-act="editFood" data-f="${f.id}" aria-label="עריכת מזון">${icon('edit')}</button><button class="ib sm danger" data-act="delFood" data-f="${f.id}" aria-label="מחיקת מזון">${icon('trash')}</button></div>` : ''}</div>`;
-        }).join('')).join('');
+        const amountFor = (f) => (ref ? eqAmount(f, ref.kcal) : f.def);
+        const line = (f, a) => { const x = macrosOf(f, a); return `${amountLabel(f, a)} · ${fmt(Math.round(x.kcal))} קק״ל · ח׳ ${fmt(x.p, 1)} · פ׳ ${fmt(x.c, 1)} · ש׳ ${fmt(x.f, 1)}`; };
+        const cats = CAT_ORDER.map(c => ({ c, items: list.filter(f => f.cat === c) })).filter(g => g.items.length);
+        box.innerHTML = cats.map(g => {
+            const seen = new Set();
+            const rows = g.items.map(f => {
+                if (f.group) {
+                    if (seen.has(f.group))
+                        return '';
+                    seen.add(f.group);
+                    const vs = g.items.filter(x => x.group === f.group);
+                    if (vs.length > 1) {
+                        return `<div class="cf cgroup"><div class="cfn"><b>${esc(GROUPS[f.group] || f.name)}</b><span class="tags">${tagBadges(f.tags)}</span><small>בחר סוג:</small></div>
+              <div class="cvars">${vs.map(v => { const a = amountFor(v); return `<button class="cvar" data-act="pickFood" data-f="${v.id}" data-a="${a}"><b>${esc(v.vlabel || v.name)}</b><small>${line(v, a)}</small></button>`; }).join('')}</div></div>`;
+                    }
+                }
+                const a = amountFor(f);
+                return `<div class="cf"><button class="cfm" data-act="pickFood" data-f="${f.id}" data-a="${a}">
+          <span class="cfn"><b>${esc(f.name)}${f.custom ? ' <small class="mine">שלי</small>' : ''}</b><span class="tags">${tagBadges(f.tags)}</span><small>${line(f, a)}</small></span>
+          <span class="pick">בחר</span></button>
+          ${f.custom ? `<div class="cfx"><button class="ib sm" data-act="editFood" data-f="${f.id}" aria-label="עריכת מזון">${icon('edit')}</button><button class="ib sm danger" data-act="delFood" data-f="${f.id}" aria-label="מחיקת מזון">${icon('trash')}</button></div>` : ''}</div>`;
+            }).join('');
+            return `<h4>${CATS[g.c]}</h4>` + rows;
+        }).join('');
     }
     function customFoodForm(id = '') {
         const keep = chooser ? clone(chooser) : null;
@@ -2862,6 +2922,31 @@ function defaultMeals() {
             renderNutrition();
         },
         swap: el => openChooser('swap', ds(el, 'meal'), ds(el, 'id')),
+        variant: el => {
+            const m = meals.find(x => x.id === ds(el, 'meal'));
+            const it = m && m.items.find(i => i.id === ds(el, 'id'));
+            if (!it)
+                return;
+            const from = foodById(it.foodId), to = foodById(ds(el, 'f'));
+            if (!from || !to || from.id === to.id)
+                return;
+            it.amount = amountForVariant(from, to, it.amount);
+            it.foodId = to.id;
+            saveMeals();
+            renderNutrition();
+        },
+        portion: el => {
+            const m = meals.find(x => x.id === ds(el, 'meal'));
+            const it = m && m.items.find(i => i.id === ds(el, 'id'));
+            if (!it)
+                return;
+            const a = num(ds(el, 'a'));
+            if (a > 0) {
+                it.amount = a;
+                saveMeals();
+                renderNutrition();
+            }
+        },
         addFood: el => openChooser('add', ds(el, 'meal')),
         chCat: el => { if (!chooser)
             return; chooser.cat = ds(el, 'c'); el.parentElement.querySelectorAll('.chipb').forEach(b => b.setAttribute('aria-pressed', String(b === el))); renderChooserList(); },
