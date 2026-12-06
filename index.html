@@ -200,19 +200,23 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.5h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
 </svg>
 
 <style>
 /* מסך ראשי */
-.greet{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.greet{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.greet .gtx{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
 .greet p{margin:0;color:var(--ink2);font-weight:500}
-.greet h1{margin:2px 0 0;font-size:31px;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:6px}
-.greet h1 .ib{background:none;color:var(--mute)}
-.greet time{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
+.greet h1{margin:4px 0 0;font-size:31px;font-weight:800;line-height:1.15;display:flex;align-items:center;gap:2px;max-width:100%}
+.greet .gname{unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet h1 .ib{background:none;color:var(--mute);width:32px;height:32px;flex:none}
+.greet h1 .ib svg{width:16px;height:16px}
+.greet time{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
 .ava{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(135deg,var(--goldL),var(--goldD));flex:none}
 .ava span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--surface);color:var(--gold);font-size:24px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:28px}
-.card{position:relative;overflow:hidden;text-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:160px;padding:16px 16px 18px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface2),#121419);transition:transform .15s ease}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;margin-bottom:28px}
+.card{position:relative;overflow:hidden;text-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:150px;padding:16px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface2),#121419);transition:transform .15s ease}
 .card:active,.steps:active{transform:scale(.97)}
 .card::before{content:"";position:absolute;top:-50px;right:-50px;width:140px;height:140px;border-radius:50%;background:rgba(212,175,99,.08)}
 .card .top{display:flex;justify-content:space-between;align-items:center;position:relative}
@@ -220,8 +224,8 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .ic svg{width:26px;height:26px}
 .card .top>svg{color:var(--mute);width:18px;height:18px}
 .card .tx{position:relative;display:flex;flex-direction:column;gap:4px}
-.card h3{margin:0;font-size:17px;font-weight:800;line-height:1.25}
-.card .tx span{display:block;font-size:13px;line-height:1.4;color:var(--ink2)}
+.card h3{margin:0;font-size:16.5px;font-weight:800;line-height:1.25}
+.card .tx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.4;color:var(--ink2)}
 .steps{display:block;width:100%;text-align:start;padding:20px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface2),#121419);transition:transform .15s ease}
 .steps .hd{display:flex;justify-content:space-between;align-items:center}
 .steps .hd>div{display:flex;align-items:center;gap:8px}
@@ -662,6 +666,12 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .nextw.empty{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nextw.empty>div{display:flex;flex-direction:column}
 .nextw.empty b{font-size:17px}
+/* שדה תאריך מעוצב */
+.datef{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line2);background:var(--field);color:var(--ink);min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow:hidden}
+.datef .dv{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datef svg{width:17px;height:17px;color:var(--gold);flex:none}
+.datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.datef:focus-within{border-color:var(--gold)}
 /* התחברות */
 body.auth-mode .tabs{display:none}
 #v-auth{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
@@ -1323,6 +1333,13 @@ function defaultMeals() {
     catch { /* מסגרת מוגבלת */ } }
     const subBar = (title, back, extra = '') => `<div class="bar"><button class="back" data-act="go" data-v="${back}">${icon('back')}חזרה</button><h1>${title}</h1><div class="bar-x">${extra}</div></div>`;
     const brand = (gear = false) => `<header class="brand sm"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div>${gear ? `<button class="gear" data-act="go" data-v="profile" aria-label="הגדרות">${icon('gear')}</button>` : ''}</header>`;
+    /* --- שדה תאריך מעוצב: תצוגת DD/MM/YYYY ובורר התאריך המקורי של המכשיר שקוף מעליה --- */
+    const fmtDMY = (d) => { const [y, m, dd] = d.split('-'); return y && m && dd ? `${dd}/${m}/${y}` : ''; };
+    function dateField(name, value, label = 'תאריך') {
+        return `<label class="fld"><span>${label}</span><span class="datef">
+      <bdi class="dv" dir="ltr">${fmtDMY(value)}</bdi>${icon('calendar')}
+      <input type="date" name="${name}" value="${value}" max="${todayStr()}" required data-in="datePick" aria-label="${label}"></span></label>`;
+    }
     /* ================= תמונת פרופיל ================= */
     const PHOTO_MAX = 256;
     function avatarBtn(name, size = '') {
@@ -1497,7 +1514,7 @@ function defaultMeals() {
       <header class="brand"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small>
         <button class="gear" data-act="go" data-v="profile" aria-label="הגדרות">${icon('gear')}</button></header>
       <div class="greet">
-        <div><p>ברוך שובך,</p><h1><span>${esc(name)}</span><button class="ib sm" data-act="editName" aria-label="שינוי שם">${icon('edit')}</button></h1>
+        <div class="gtx"><p>ברוך שובך,</p><h1><bdi class="gname">${esc(name)}</bdi><button class="ib sm" data-act="editName" aria-label="שינוי שם">${icon('edit')}</button></h1>
           <time>${new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</time></div>
         ${avatarBtn(name)}
       </div>
@@ -2019,7 +2036,7 @@ function defaultMeals() {
         <div class="fig" id="wFig">${sw.length < 2 ? '<p class="fig-empty">הוסף לפחות 2 שקילות כדי לראות גרף מגמה.</p>' : '<svg id="wSvg" role="img" aria-label="גרף מגמת משקל"></svg>'}</div></section>
       <form class="panel addw" data-form="weightAdd"><h3 class="h3">שקילה חדשה</h3>
         <div class="row3"><label class="fld"><span>משקל (${WU()})</span><input class="inp big" name="kg" inputmode="decimal" required placeholder="${cur ? fw(cur.kg) : '0'}"></label>
-        <label class="fld"><span>תאריך</span><input class="inp" type="date" name="date" value="${todayStr()}" max="${todayStr()}" required></label></div>
+        ${dateField('date', todayStr())}</div>
         <label class="fld"><span>הערה (לא חובה)</span><input class="inp" name="note" maxlength="80" placeholder="למשל: בבוקר, אחרי שירותים"></label>
         <button class="btn gold wide" type="submit">${icon('plus')}הוספת שקילה</button></form>
       ${sw.length ? `<section class="panel"><h3 class="h3">היסטוריה</h3><div class="wlist">${sw.slice().reverse().map(w => {
@@ -2089,7 +2106,7 @@ function defaultMeals() {
             return;
         openModal(`<form class="pnl" data-form="weightEdit" data-id="${w.id}"><h2>עריכת שקילה</h2>
       <div class="row3"><label class="fld"><span>משקל (${WU()})</span><input class="inp big" name="kg" inputmode="decimal" required value="${round(wOut(w.kg), 1)}" autofocus></label>
-      <label class="fld"><span>תאריך</span><input class="inp" type="date" name="date" value="${w.date}" max="${todayStr()}" required></label></div>
+      ${dateField('date', w.date)}</div>
       <label class="fld"><span>הערה</span><input class="inp" name="note" maxlength="80" value="${esc(w.note)}"></label>
       <div class="btns"><button class="btn gold" type="submit">שמירה</button><button class="btn" type="button" data-act="closeModal">ביטול</button></div>
       <button type="button" class="link-danger" data-act="delWeight" data-id="${w.id}">${icon('trash')}מחיקת השקילה</button></form>`);
@@ -2567,7 +2584,7 @@ function defaultMeals() {
         ${weightSpark(recent)}
         <form class="bw-form" data-form="weightAdd">
           <label class="fld"><span>משקל (ק״ג)</span><input class="inp big" name="kg" inputmode="decimal" required placeholder="0"></label>
-          <label class="fld"><span>תאריך</span><input class="inp" type="date" name="date" value="${todayStr()}" max="${todayStr()}" required></label>
+          ${dateField('date', todayStr())}
           <button class="btn gold wide" type="submit">${icon('check')}שמור שקילה</button>
         </form>
         <p class="link-note">${icon('fork')}${t.kg ? `יעד החלבון היומי מתעדכן לפי המשקל האחרון: <b>${fmt(t.p)} ג׳</b>` : 'אחרי השקילה הראשונה יחושב יעד החלבון היומי שלך'}</p>
@@ -3196,6 +3213,15 @@ function defaultMeals() {
                     f.ex.note = t.value;
                     saveSplits();
                 }
+                break;
+            }
+            case 'datePick': {
+                const v = t.value && t.value > todayStr() ? todayStr() : t.value;
+                if (v !== t.value)
+                    t.value = v;
+                const dv = t.parentElement && t.parentElement.querySelector('.dv');
+                if (dv)
+                    dv.textContent = fmtDMY(v);
                 break;
             }
             case 'chQ':
