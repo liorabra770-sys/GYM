@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07080B">
+<meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GYM">
@@ -37,7 +37,7 @@ bdi{unicode-bidi:isolate}
 
 /* מבנה, רקע ותצוגות */
 .app{position:relative;max-width:520px;margin:0 auto;min-height:100vh;isolation:isolate}
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0B0C10 0%,#07080B 45%,#040507 100%)}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#09090b}
 .bg svg{position:absolute;left:50%;top:44%;width:min(560px,135vw);transform:translate(-50%,-50%) rotate(-30deg);opacity:.06}
 .view{display:none;padding:calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 150px);min-height:100vh;animation:fade .28s ease}
 .view.on{display:block}
@@ -673,13 +673,13 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .datef:focus-within{border-color:var(--gold)}
 /* מסך הבית – כותרת סימטרית, ברכה, גריד */
-.hbar{display:grid;grid-template-columns:46px 1fr 46px;align-items:start;width:100%;gap:8px;margin-bottom:22px}
-.hbar>.hbtn,.hbar>.hspacer{margin-top:-6px}
-.hbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid rgba(212,175,99,.35);color:var(--gold);overflow:hidden;padding:0}
+.hbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:start;width:100%;gap:8px;margin-bottom:22px}
+.hbar>.hbtn,.hbar>.hspacer{margin-top:-5px}
+.hbtn{width:44px;height:44px;border-radius:9999px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:grid;place-items:center;background:var(--surface);border:1px solid rgba(212,175,99,.35);color:var(--gold);overflow:hidden;padding:0}
 .hbtn svg{width:21px;height:21px}
 .hbtn:active{transform:scale(.95)}
 .hspacer{display:block;width:44px;height:44px;justify-self:center}
-.hprof img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.hprof img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9999px}
 .hprof:has(img){border-color:rgba(212,175,99,.6)}
 .hlogo{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .hlogo .row{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
