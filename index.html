@@ -37,8 +37,7 @@ bdi{unicode-bidi:isolate}
 
 /* מבנה, רקע ותצוגות */
 .app{position:relative;max-width:520px;margin:0 auto;min-height:100vh;isolation:isolate}
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0E1016 0%,#07080B 45%,#040507 100%)}
-.bg::before{content:"";position:absolute;width:130vmax;height:130vmax;left:50%;top:-100vmax;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(212,175,99,.13),rgba(212,175,99,0) 65%)}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0B0C10 0%,#07080B 45%,#040507 100%)}
 .bg svg{position:absolute;left:50%;top:44%;width:min(560px,135vw);transform:translate(-50%,-50%) rotate(-30deg);opacity:.06}
 .view{display:none;padding:calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 150px);min-height:100vh;animation:fade .28s ease}
 .view.on{display:block}
@@ -680,6 +679,8 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .hbtn svg{width:21px;height:21px}
 .hbtn:active{transform:scale(.95)}
 .hspacer{display:block;width:44px;height:44px;justify-self:center}
+.hprof img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.hprof:has(img){border-color:rgba(212,175,99,.6)}
 .hlogo{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .hlogo .row{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
 .hlogo .ln{width:22px;height:1.5px;background:#D4AF37;opacity:.55;border-radius:1px}
@@ -1558,7 +1559,7 @@ function defaultMeals() {
       <header class="hbar">
         <button class="hbtn" data-act="openDrawer" aria-label="פתיחת התפריט" aria-haspopup="dialog" aria-controls="drPanel">${icon('menu')}</button>
         <div class="hlogo"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small></div>
-        <span class="hspacer" aria-hidden="true"></span>
+        <button class="hbtn hprof" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${profile.photo ? `<img src="${esc(profile.photo)}" alt="">` : icon('user')}</button>
       </header>
       <section class="hero"><p>ברוך שובך</p><h1><bdi>${esc(name)}</bdi></h1></section>
       <div class="qgrid">${quick.map(c => `<button class="qcard" data-act="go" data-v="${c.v}"><span class="qic">${icon(c.ic)}</span><b>${c.t}</b></button>`).join('')}</div>
