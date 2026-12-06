@@ -43,7 +43,7 @@ bdi{unicode-bidi:isolate}
 .view{display:none;padding:calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 150px);min-height:100vh;animation:fade .28s ease}
 .view.on{display:block}
 #v-workouts{padding-bottom:calc(env(safe-area-inset-bottom) + 210px)}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 
 /* כותרות */
@@ -674,20 +674,20 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .datef:focus-within{border-color:var(--gold)}
 /* מסך הבית – כותרת סימטרית, ברכה, גריד */
-.hbar{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;width:100%;gap:8px;margin-bottom:22px}
+.hbar{display:grid;grid-template-columns:46px 1fr 46px;align-items:start;width:100%;gap:8px;margin-bottom:22px}
+.hbar>.hbtn,.hbar>.hspacer{margin-top:-6px}
 .hbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid rgba(212,175,99,.35);color:var(--gold);overflow:hidden;padding:0}
 .hbtn svg{width:21px;height:21px}
 .hbtn:active{transform:scale(.95)}
-.hava{padding:2px;background:linear-gradient(135deg,var(--goldL),var(--goldD));border:0}
-.hava img,.hava span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface);color:var(--gold);font-weight:800;font-size:18px}
+.hspacer{display:block;width:46px;height:46px}
 .hlogo{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .hlogo .row{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
 .hlogo .ln{width:22px;height:1.5px;background:var(--gold);opacity:.55;border-radius:1px}
-.hlogo .logo{display:flex;gap:.16em;font-weight:900;font-size:34px;line-height:1;color:var(--gold)}
+.hlogo .logo{display:flex;gap:.16em;font-weight:900;font-size:34px;line-height:1;color:#D4AF63;text-shadow:none;filter:none;transform:none;-webkit-text-fill-color:#D4AF63;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
 .hlogo small{margin-top:6px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 24px}
-.hero p{margin:0;font-size:15px;color:var(--ink2);font-weight:500}
-.hero h1{margin:4px 0 0;font-size:clamp(30px,9vw,36px);font-weight:900;line-height:1.1;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero p{margin:0;font-size:14px;color:var(--ink2);font-weight:500}
+.hero h1{margin:4px 0 0;font-size:24px;font-weight:700;letter-spacing:.01em;line-height:1.2;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .qcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:1/0.82;padding:14px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,var(--surface2),#121419);text-align:center;transition:transform .15s ease}
 .qcard:active{transform:scale(.97)}
@@ -1558,7 +1558,7 @@ function defaultMeals() {
       <header class="hbar">
         <button class="hbtn" data-act="openDrawer" aria-label="פתיחת התפריט" aria-haspopup="dialog" aria-controls="drPanel">${icon('menu')}</button>
         <div class="hlogo"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small></div>
-        <button class="hbtn hava" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${headAvatar(name)}</button>
+        <span class="hspacer" aria-hidden="true"></span>
       </header>
       <section class="hero"><p>ברוך שובך</p><h1><bdi>${esc(name)}</bdi></h1></section>
       <div class="qgrid">${quick.map(c => `<button class="qcard" data-act="go" data-v="${c.v}"><span class="qic">${icon(c.ic)}</span><b>${c.t}</b></button>`).join('')}</div>
@@ -1575,9 +1575,6 @@ function defaultMeals() {
         requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('stepFill'); if (f)
             f.style.width = pct + '%'; }));
     }
-    const headAvatar = (name) => profile.photo
-        ? `<img src="${esc(profile.photo)}" alt="">`
-        : `<span>${esc((name.trim() || 'א').charAt(0))}</span>`;
     /* ================= תפריט צד ================= */
     let drawerReturn = null;
     function openDrawer() {
