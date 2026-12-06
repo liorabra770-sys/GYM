@@ -201,6 +201,7 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.5h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
 </svg>
 
 <style>
@@ -672,6 +673,50 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .datef svg{width:17px;height:17px;color:var(--gold);flex:none}
 .datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .datef:focus-within{border-color:var(--gold)}
+/* מסך הבית – כותרת סימטרית, ברכה, גריד */
+.hbar{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;width:100%;gap:8px;margin-bottom:22px}
+.hbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid rgba(212,175,99,.35);color:var(--gold);overflow:hidden;padding:0}
+.hbtn svg{width:21px;height:21px}
+.hbtn:active{transform:scale(.95)}
+.hava{padding:2px;background:linear-gradient(135deg,var(--goldL),var(--goldD));border:0}
+.hava img,.hava span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface);color:var(--gold);font-weight:800;font-size:18px}
+.hlogo{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.hlogo .row{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
+.hlogo .ln{width:22px;height:1.5px;background:var(--gold);opacity:.55;border-radius:1px}
+.hlogo .logo{display:flex;gap:.16em;font-weight:900;font-size:34px;line-height:1;color:var(--gold)}
+.hlogo small{margin-top:6px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 24px}
+.hero p{margin:0;font-size:15px;color:var(--ink2);font-weight:500}
+.hero h1{margin:4px 0 0;font-size:clamp(30px,9vw,36px);font-weight:900;line-height:1.1;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.qcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:1/0.82;padding:14px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,var(--surface2),#121419);text-align:center;transition:transform .15s ease}
+.qcard:active{transform:scale(.97)}
+.qcard b{font-size:15.5px;font-weight:800;line-height:1.25}
+.qic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--goldSoft);border:1px solid rgba(212,175,99,.35);color:var(--gold);flex:none}
+.qic svg{width:27px;height:27px}
+.qic.sm{width:38px;height:38px}.qic.sm svg{width:19px;height:19px}
+#v-home .nextw{margin-bottom:24px}
+/* תפריט צד */
+.drawer{position:fixed;inset:0;z-index:15;pointer-events:none}
+.drawer.on{pointer-events:auto}
+.dr-back{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s ease}
+.drawer.on .dr-back{opacity:1}
+.dr-panel{position:absolute;top:0;bottom:0;right:0;width:min(84vw,340px);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top, 0px) + 22px) 18px calc(env(safe-area-inset-bottom, 0px) + 20px);background:linear-gradient(180deg,#15171d,#0a0b0e);border-left:1px solid rgba(212,175,99,.25);box-shadow:-20px 0 50px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.drawer.on .dr-panel{transform:none}
+.dr-head{position:relative;display:flex;align-items:center;gap:14px;padding:6px 2px 20px;border-bottom:1px solid var(--line)}
+.dr-head .ava{width:62px;height:62px;flex:none}
+.dr-id{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.dr-id b{font-size:19px;font-weight:800;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbadge{padding:3px 11px;border-radius:99px;background:var(--goldSoft);border:1px solid rgba(212,175,99,.35);color:var(--gold);font-size:12px;font-weight:800}
+.dr-x{position:absolute;top:0;left:0;background:none}
+.dr-nav{display:flex;flex-direction:column;gap:4px;padding:16px 0;flex:1}
+.dr-nav button{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 8px;border-radius:16px;font-size:16px;font-weight:700;text-align:start}
+.dr-nav button>svg:last-child{margin-inline-start:auto;width:17px;height:17px;color:var(--mute)}
+.dr-nav button:active,.dr-nav button:focus-visible{background:rgba(255,255,255,.05)}
+.dr-foot{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.dr-foot button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border-radius:14px;color:var(--ink2);font-weight:600}
+.dr-foot button svg{width:18px;height:18px}
+.dr-foot button:first-child{color:var(--bad)}
 /* התחברות */
 body.auth-mode .tabs{display:none}
 #v-auth{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
@@ -733,6 +778,8 @@ body.auth-mode .tabs{display:none}
 </main>
 
 <div class="tabs"><nav role="tablist" aria-label="ניווט ראשי" id="tabs"></nav></div>
+
+<div class="drawer" id="drawer"><div class="dr-back" data-act="closeDrawer"></div><aside class="dr-panel" id="drPanel" role="dialog" aria-modal="true" aria-label="תפריט"></aside></div>
 
 <div class="sheet" id="modal" role="dialog" aria-modal="true"><div id="modalBody"></div></div>
 <div class="sheet" id="conf" role="alertdialog" aria-modal="true">
@@ -1493,33 +1540,25 @@ function defaultMeals() {
     function renderHome() {
         checkNewDay();
         const name = profile.name.trim() || 'אלוף';
-        const t = targets(), eat = mealTotals(true);
-        const lw = latestWeight(), sw = sortedWeights();
-        const prev = sw.length > 1 ? sw[sw.length - 2] : null;
-        const nx = nextSplit();
         const sNow = stepsOn(todayStr()), sm = stepMetrics(sNow);
         const steps = { now: sNow, km: sm.km, kcal: Math.round(sm.kcal), min: sm.min };
         const goal = profile.stepGoal || 10000;
         const pct = Math.min(Math.round(steps.now / goal * 100), 100);
         const left = Math.max(goal - steps.now, 0);
-        const cards = [
-            { v: 'nutrition', ic: 'fork', t: 'תפריט תזונה', s: t.p ? `חלבון ${fmt(Math.round(eat.p))}/${fmt(t.p)} ג׳ היום` : 'הזן משקל לחישוב יעדים' },
-            { v: 'weight', ic: 'scale', t: 'מעקב משקל', s: lw ? `${fw(lw.kg)} ${WU()}${prev ? ' · ' + signed(wOut(lw.kg - prev.kg)) : ''}` : 'הוסף שקילה ראשונה' },
-            { v: 'workouts', ic: 'barbell', t: 'תוכנית אימונים', s: ses ? 'אימון פעיל עכשיו' : nx ? `הבא: ${esc(nx.name)}` : 'אין ימי אימון' },
-            { v: 'history', ic: 'chart', t: 'היסטוריית אימונים', s: `${history.length} אימונים שהושלמו` },
-            { v: 'steps', ic: 'steps', t: 'צעדים', s: `${fmt(sNow)} מתוך ${fmt(goal)} היום` },
-            { v: 'profile', ic: 'user', t: 'פרופיל והגדרות', s: 'משקל גוף, מטרה וחשבון' },
+        const quick = [
+            { v: 'nutrition', ic: 'fork', t: 'תפריט תזונה' },
+            { v: 'weight', ic: 'scale', t: 'מעקב משקל' },
+            { v: 'workouts', ic: 'barbell', t: 'תוכנית אימונים' },
+            { v: 'profile', ic: 'user', t: 'פרופיל' },
         ];
         $('v-home').innerHTML = `
-      <header class="brand"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small>
-        <button class="gear" data-act="go" data-v="profile" aria-label="הגדרות">${icon('gear')}</button></header>
-      <div class="greet">
-        <div class="gtx"><p>ברוך שובך,</p><h1><bdi class="gname">${esc(name)}</bdi><button class="ib sm" data-act="editName" aria-label="שינוי שם">${icon('edit')}</button></h1>
-          <time>${new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</time></div>
-        ${avatarBtn(name)}
-      </div>
-      <h2 class="sec">המרכז שלך</h2>
-      <div class="grid">${cards.map(c => `<button class="card" data-act="go" data-v="${c.v}"><div class="top"><div class="ic">${icon(c.ic)}</div>${icon('chev')}</div><div class="tx"><h3>${c.t}</h3><span>${c.s}</span></div></button>`).join('')}</div>
+      <header class="hbar">
+        <button class="hbtn" data-act="openDrawer" aria-label="פתיחת התפריט" aria-haspopup="dialog" aria-controls="drPanel">${icon('menu')}</button>
+        <div class="hlogo"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small></div>
+        <button class="hbtn hava" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${headAvatar(name)}</button>
+      </header>
+      <section class="hero"><p>ברוך שובך</p><h1><bdi>${esc(name)}</bdi></h1></section>
+      <div class="qgrid">${quick.map(c => `<button class="qcard" data-act="go" data-v="${c.v}"><span class="qic">${icon(c.ic)}</span><b>${c.t}</b></button>`).join('')}</div>
       ${nextWorkoutCard()}
       <h2 class="sec">פעילות היום</h2>
       <button class="steps" data-act="go" data-v="steps" aria-label="צעדים היום – מעבר ללשונית צעדים">
@@ -1532,6 +1571,49 @@ function defaultMeals() {
 `;
         requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('stepFill'); if (f)
             f.style.width = pct + '%'; }));
+    }
+    const headAvatar = (name) => profile.photo
+        ? `<img src="${esc(profile.photo)}" alt="">`
+        : `<span>${esc((name.trim() || 'א').charAt(0))}</span>`;
+    /* ================= תפריט צד ================= */
+    let drawerReturn = null;
+    function openDrawer() {
+        const acc = authSes ? accounts.find(a => a.id === authSes.id) : undefined;
+        const name = profile.name.trim() || (acc ? acc.name : '') || 'אלוף';
+        const links = [
+            ['profile', 'user', 'פרופיל והגדרות'],
+            ['weight', 'scale', 'מעקב משקל גוף'],
+            ['workouts', 'barbell', 'תוכנית אימונים'],
+            ['nutrition', 'fork', 'תפריט תזונה'],
+            ['steps', 'steps', 'צעדים'],
+            ['history', 'chart', 'היסטוריית אימונים'],
+        ];
+        $('drPanel').innerHTML = `
+      <div class="dr-head">
+        ${avatarBtn(name)}
+        <div class="dr-id"><b><bdi>${esc(name)}</bdi></b><span class="gbadge">${GOALS[nutri.goal].label}</span></div>
+        <button class="ib sm dr-x" data-act="closeDrawer" aria-label="סגירת התפריט">${icon('x')}</button>
+      </div>
+      <nav class="dr-nav">${links.map(([v, ic, l]) => `<button data-act="go" data-v="${v}"><span class="qic sm">${icon(ic)}</span>${l}${icon('chev')}</button>`).join('')}</nav>
+      <div class="dr-foot">
+        <button data-act="resetAll">${icon('trash')}איפוס נתונים</button>
+        <button data-act="logout">${icon('logout')}${acc ? 'התנתקות' : 'יציאה ממצב אורח'}</button>
+      </div>`;
+        drawerReturn = document.activeElement;
+        $('drawer').classList.add('on');
+        document.body.classList.add('lock');
+        window.setTimeout(() => { const f = $('drPanel').querySelector('.dr-nav button'); if (f)
+            f.focus(); }, 220);
+    }
+    function closeDrawer() {
+        if (!$('drawer').classList.contains('on'))
+            return;
+        $('drawer').classList.remove('on');
+        if (!$('modal').classList.contains('on'))
+            document.body.classList.remove('lock');
+        if (drawerReturn && document.contains(drawerReturn))
+            drawerReturn.focus();
+        drawerReturn = null;
     }
     function nameSheet() {
         openModal(`<form class="pnl" data-form="name"><h2>איך לקרוא לך?</h2><p class="muted">השם יופיע בברכה במסך הראשי.</p>
@@ -2620,11 +2702,13 @@ function defaultMeals() {
     /* ================= פעולות (event delegation) ================= */
     const rerender = () => RENDER[current]();
     const ACT = {
-        go: el => show(ds(el, 'v'), true),
+        go: el => { closeDrawer(); show(ds(el, 'v'), true); },
+        openDrawer: () => openDrawer(),
+        closeDrawer: () => closeDrawer(),
         closeModal: () => { closeModal(); if (current === 'nutrition')
             renderNutrition(); },
         editName: () => nameSheet(),
-        photo: () => photoSheet(),
+        photo: () => { closeDrawer(); photoSheet(); },
         pickPhoto: () => { if ($('modal').classList.contains('on'))
             closeModal(); pickPhoto(); },
         removePhoto: () => { if ($('modal').classList.contains('on'))
@@ -2916,7 +3000,8 @@ function defaultMeals() {
             renderExList();
             toast('המשקלים והחזרות מולאו מהאימון הקודם');
         },
-        resetAll: () => ask('לאפס את כל הנתונים?', 'האימונים, השקילות, הצעדים והתפריט יימחקו. אי אפשר לבטל את הפעולה.', 'איפוס', () => {
+        resetAll: () => { closeDrawer(); ACT.resetAllConfirm($('tabs')); },
+        resetAllConfirm: () => ask('לאפס את כל הנתונים?', 'האימונים, השקילות, הצעדים והתפריט יימחקו. אי אפשר לבטל את הפעולה.', 'איפוס', () => {
             try {
                 storageKeys().filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
                 ['gymName', 'gymLog', 'gymSession', 'gymLast', 'gymHistory', 'gymSplit'].forEach(k => localStorage.removeItem(k));
@@ -2981,6 +3066,7 @@ function defaultMeals() {
             return;
         } authMode = 'signup'; renderAuth(); },
         logout: () => {
+            closeDrawer();
             const doIt = () => { try {
                 localStorage.removeItem(AUTH_SES);
             }
@@ -3291,6 +3377,10 @@ function defaultMeals() {
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape')
             return;
+        if ($('drawer').classList.contains('on') && !$('modal').classList.contains('on') && !$('conf').classList.contains('on')) {
+            closeDrawer();
+            return;
+        }
         if ($('conf').classList.contains('on')) {
             $('conf').classList.remove('on');
             confirmCb = null;
