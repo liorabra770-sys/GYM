@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="app-build" content="2026-12-06-2105">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="GYM">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -200,7 +202,6 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.5h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
 </svg>
 
 <style>
@@ -673,9 +674,8 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .datef:focus-within{border-color:var(--gold)}
 /* מסך הבית – כותרת סימטרית, ברכה, גריד */
-.hbar{position:relative;width:100%;background-color:#09090b;backdrop-filter:none;filter:none;box-shadow:none;border:none;z-index:40;padding:10px 0 10px;margin:0 0 18px}
+.hbar{position:relative;width:100%;background-color:#09090b;filter:none;box-shadow:none;border:none;z-index:40;padding:10px 0 10px;margin:0 0 18px}
 .hbar::before,.hbar::after{content:none;display:none}
-.safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top, 0px);background-color:#09090b;z-index:50;pointer-events:none}
 .hgrid{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;direction:ltr}
 .hprof{width:44px;height:44px;border-radius:9999px;padding:0;margin:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#141418;border:1.5px solid rgba(212,175,55,.65);cursor:pointer;flex-shrink:0;filter:none}
 .hprof:active{transform:scale(.95)}
@@ -746,7 +746,6 @@ body.auth-mode .tabs{display:none}
   </svg>
 </div>
 
-<div class="safe-top" aria-hidden="true"></div>
 <main class="app">
   <section class="view" id="v-auth" aria-label="התחברות"></section>
   <section class="view" id="v-home" aria-label="ראשי"></section>
@@ -1533,14 +1532,14 @@ function defaultMeals() {
         $('v-home').innerHTML = `
       <header class="hbar">
         <div class="hgrid">
-          <button type="button" class="hprof" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${profile.photo
-            ? `<img class="hprof-img" src="${esc(profile.photo)}" alt="תמונת פרופיל">`
-            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5be52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>`}</button>
+          <div class="hspacer" aria-hidden="true"></div>
           <div class="hlogo">
             <div class="hlogo-row"><span class="hlogo-line"></span><span class="hlogo-word">GYM</span><span class="hlogo-line"></span></div>
             <div class="hlogo-sub">כוח · משמעת · התקדמות</div>
           </div>
-          <div class="hspacer" aria-hidden="true"></div>
+          <button type="button" class="hprof" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${profile.photo
+            ? `<img class="hprof-img" src="${esc(profile.photo)}" alt="תמונת פרופיל">`
+            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5be52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>`}</button>
         </div>
       </header>
       <section class="hero"><p>ברוך שובך</p><h1><bdi>${esc(name)}</bdi></h1></section>
@@ -3339,6 +3338,16 @@ function defaultMeals() {
         }
         tickRest();
     }, 500);
+    /* --- ביטול Service Workers ישנים, אם נרשמו, כדי שהגרסה החדשה תיטען מיד --- */
+    try {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { void r.unregister(); }), () => undefined);
+        }
+        if ('caches' in window) {
+            caches.keys().then(ks => ks.forEach(k => { void caches.delete(k); }), () => undefined);
+        }
+    }
+    catch { /* לא זמין בסביבה הזו */ }
     /* --- אתחול --- */
     $('tabs').innerHTML = TABS.map(t => `<button role="tab" data-act="go" data-v="${t.v}" aria-selected="false" aria-label="${t.label}"><span class="pill">${icon(t.icon)}</span><em>${t.label}</em><i></i></button>`).join('');
     /* גשרים לאפליקציה המותקנת (WebView) */
