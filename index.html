@@ -673,20 +673,19 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .datef input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .datef:focus-within{border-color:var(--gold)}
 /* מסך הבית – כותרת סימטרית, ברכה, גריד */
-.hbar{position:relative;z-index:50;display:grid;grid-template-columns:44px 1fr 44px;align-items:start;width:100%;gap:8px;margin-bottom:22px;background-color:#09090b}
+.hbar{position:relative;width:100%;background-color:#09090b;backdrop-filter:none;filter:none;box-shadow:none;border:none;z-index:40;padding:10px 0 10px;margin:0 0 18px}
+.hbar::before,.hbar::after{content:none;display:none}
 .safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top, 0px);background-color:#09090b;z-index:50;pointer-events:none}
-.hbar>.hbtn,.hbar>.hspacer{margin-top:-5px}
-.hbtn{width:44px;height:44px;border-radius:9999px;box-shadow:none;display:grid;place-items:center;background:var(--surface);border:1px solid rgba(212,175,99,.35);color:var(--gold);overflow:hidden;padding:0}
-.hbtn svg{width:21px;height:21px}
-.hbtn:active{transform:scale(.95)}
-.hspacer{display:block;width:44px;height:44px;justify-self:center}
-.hprof img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9999px}
-.hprof:has(img){border-color:rgba(212,175,99,.6)}
-.hlogo{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-.hlogo .row{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
-.hlogo .ln{width:22px;height:1.5px;background:#D4AF37;opacity:.55;border-radius:1px}
-.hlogo .logo{display:flex;gap:.16em;font-weight:900;font-size:34px;line-height:1;color:#D4AF37;background:none;-webkit-background-clip:border-box;background-clip:border-box;text-shadow:none;filter:none;transform:none;-webkit-text-fill-color:#D4AF37;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
-.hlogo small{margin-top:6px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+.hgrid{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;direction:ltr}
+.hprof{width:44px;height:44px;border-radius:9999px;padding:0;margin:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#141418;border:1.5px solid rgba(212,175,55,.65);cursor:pointer;flex-shrink:0;filter:none}
+.hprof:active{transform:scale(.95)}
+.hprof-img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:9999px;display:block;filter:none}
+.hspacer{width:44px;height:44px}
+.hlogo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-user-select:none;min-width:0}
+.hlogo-row{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1}
+.hlogo-line{width:26px;height:1px;background-color:rgba(212,175,55,.55);display:inline-block}
+.hlogo-word{font-size:26px;font-weight:800;letter-spacing:.14em;margin-right:-.14em;color:#e5be52;-webkit-text-fill-color:#e5be52;text-shadow:none;filter:none;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-font-smoothing:antialiased}
+.hlogo-sub{margin-top:5px;font-size:11px;font-weight:500;letter-spacing:.04em;color:#a1a1aa;direction:rtl;white-space:nowrap}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 24px}
 .hero p{margin:0;font-size:14px;color:var(--ink2);font-weight:500}
 .hero h1{margin:4px 0 0;font-size:20px;font-weight:600;letter-spacing:.01em;line-height:1.2;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1533,9 +1532,16 @@ function defaultMeals() {
         ];
         $('v-home').innerHTML = `
       <header class="hbar">
-        <button class="hbtn hprof" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${profile.photo ? `<img src="${esc(profile.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9999px">` : icon('user')}</button>
-        <div class="hlogo"><div class="row"><i class="ln"></i><b class="logo" aria-label="GYM"><span>G</span><span>Y</span><span>M</span></b><i class="ln"></i></div><small>כוח · משמעת · התקדמות</small></div>
-        <span class="hspacer" aria-hidden="true"></span>
+        <div class="hgrid">
+          <button type="button" class="hprof" data-act="go" data-v="profile" aria-label="פרופיל והגדרות">${profile.photo
+            ? `<img class="hprof-img" src="${esc(profile.photo)}" alt="תמונת פרופיל">`
+            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5be52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>`}</button>
+          <div class="hlogo">
+            <div class="hlogo-row"><span class="hlogo-line"></span><span class="hlogo-word">GYM</span><span class="hlogo-line"></span></div>
+            <div class="hlogo-sub">כוח · משמעת · התקדמות</div>
+          </div>
+          <div class="hspacer" aria-hidden="true"></div>
+        </div>
       </header>
       <section class="hero"><p>ברוך שובך</p><h1><bdi>${esc(name)}</bdi></h1></section>
       <div class="qgrid">${quick.map(c => `<button class="qcard" data-act="go" data-v="${c.v}"><span class="qic">${icon(c.ic)}</span><b>${c.t}</b></button>`).join('')}</div>
