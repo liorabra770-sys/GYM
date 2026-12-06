@@ -709,6 +709,9 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .dr-id b{font-size:19px;font-weight:800;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbadge{padding:3px 11px;border-radius:99px;background:var(--goldSoft);border:1px solid rgba(212,175,99,.35);color:var(--gold);font-size:12px;font-weight:800}
 .dr-x{position:absolute;top:0;left:0;background:none}
+.dr-ph{display:flex;gap:6px}
+.dr-ph button{min-height:32px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink2);font-size:12px;font-weight:700}
+.dr-ph .rm{color:var(--bad)}
 .dr-nav{display:flex;flex-direction:column;gap:4px;padding:16px 0;flex:1}
 .dr-nav button{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 8px;border-radius:16px;font-size:16px;font-weight:700;text-align:start}
 .dr-nav button>svg:last-child{margin-inline-start:auto;width:17px;height:17px;color:var(--mute)}
@@ -1591,7 +1594,8 @@ function defaultMeals() {
         $('drPanel').innerHTML = `
       <div class="dr-head">
         ${avatarBtn(name)}
-        <div class="dr-id"><b><bdi>${esc(name)}</bdi></b><span class="gbadge">${GOALS[nutri.goal].label}</span></div>
+        <div class="dr-id"><b><bdi>${esc(name)}</bdi></b><span class="gbadge">${GOALS[nutri.goal].label}</span>
+          <div class="dr-ph"><button data-act="pickPhoto">${profile.photo ? 'החלף תמונה' : 'העלאת תמונה'}</button>${profile.photo ? '<button class="rm" data-act="removePhoto">הסר</button>' : ''}</div></div>
         <button class="ib sm dr-x" data-act="closeDrawer" aria-label="סגירת התפריט">${icon('x')}</button>
       </div>
       <nav class="dr-nav">${links.map(([v, ic, l]) => `<button data-act="go" data-v="${v}"><span class="qic sm">${icon(ic)}</span>${l}${icon('chev')}</button>`).join('')}</nav>
@@ -2709,9 +2713,9 @@ function defaultMeals() {
             renderNutrition(); },
         editName: () => nameSheet(),
         photo: () => { closeDrawer(); photoSheet(); },
-        pickPhoto: () => { if ($('modal').classList.contains('on'))
+        pickPhoto: () => { closeDrawer(); if ($('modal').classList.contains('on'))
             closeModal(); pickPhoto(); },
-        removePhoto: () => { if ($('modal').classList.contains('on'))
+        removePhoto: () => { closeDrawer(); if ($('modal').classList.contains('on'))
             closeModal(); if (setPhoto(null))
             toast('התמונה הוסרה'); },
         split: el => {
