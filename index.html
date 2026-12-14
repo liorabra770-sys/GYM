@@ -471,6 +471,10 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:right;margin:0}
 .mtrack .pl{background:rgba(212,175,99,.22)}
 .mtrack .ea{background:linear-gradient(270deg,var(--goldL),var(--gold),var(--goldD));transition:width .5s ease}
 .ml{display:block;font-size:11px;color:var(--mute);line-height:1.35}
+.mac.water{margin:0 0 14px}
+.wbtns{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wbtns .btn{min-width:44px;justify-content:center}
+.pgoals{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .legend{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:11.5px;color:var(--mute)}
 .legend i{display:inline-block;width:14px;height:6px;border-radius:3px}
 .lg-ea{background:var(--gold)}.lg-pl{background:rgba(212,175,99,.3);margin-inline-start:8px}
@@ -825,38 +829,36 @@ const GOALS = {
 function ex(id, name, muscle, sets, reps, rest) {
     return { id, name, muscle, sets, reps, rest, note: '' };
 }
+/* תוכנית המאמן – 4 אימונים (התוכן מהאפליקציה של המאמן) */
 const DEFAULT_SPLITS = [
-    { id: 'sA', name: 'חזה · יד אחורית', exercises: [
-            ex('e_a1', 'לחיצת חזה במוט', 'חזה', 4, '6–8', 150),
-            ex('e_a2', 'לחיצה בשיפוע עליון עם משקולות', 'חזה עליון', 3, '8–10', 120),
-            ex('e_a3', 'מקבילים', 'חזה תחתון', 3, '8–12', 90),
-            ex('e_a4', 'פרפר בכבלים', 'חזה', 3, '12–15', 60),
-            ex('e_a5', 'פשיטת מרפקים בכבל', 'יד אחורית', 3, '10–12', 60),
-            ex('e_a6', 'פרנץ׳ פרס במוט EZ', 'יד אחורית', 3, '10–12', 60),
+    { id: 'cA', name: 'חזה + כתפיים', exercises: [
+            ex('c_a1', 'חזה - לחיצת חזה עם משקולות', 'חזה', 3, '12–15', 90),
+            ex('c_a2', 'חזה - לחיצת חזה עליון במוט', 'חזה עליון', 4, '12–15', 90),
+            ex('c_a3', 'חזה - פרפר כנגד מכונה ייעודית', 'חזה', 3, '12–15', 90),
+            ex('c_a4', 'לחיצת כתפיים בסמית משין', 'כתפיים', 3, '10', 90),
+            ex('c_a5', 'כתפיים - הרחקת כתפיים בפולי תחתון - יד אחת', 'כתף אמצעית', 4, '8–15', 90),
         ] },
-    { id: 'sB', name: 'גב · יד קדמית', exercises: [
-            ex('e_b1', 'מתח באחיזה רחבה', 'גב רחב', 4, '6–10', 120),
-            ex('e_b2', 'חתירה במוט', 'גב', 4, '8–10', 120),
-            ex('e_b3', 'חתירה בכבל בישיבה', 'גב אמצעי', 3, '10–12', 90),
-            ex('e_b4', 'פולאובר בכבל', 'גב רחב', 3, '12–15', 60),
-            ex('e_b5', 'כפיפת מרפקים במוט', 'יד קדמית', 3, '8–10', 60),
-            ex('e_b6', 'כפיפת פטישים', 'יד קדמית', 3, '10–12', 60),
+    { id: 'cB', name: 'גב + כתף אחורית', exercises: [
+            ex('c_b1', 'גב - פולי עליון אחיזה רחבה', 'גב רחב', 3, '12–15', 90),
+            ex('c_b2', 'גב - משיכה לחזה בפולי עליון באחיזה צרה', 'גב רחב', 3, '12–15', 90),
+            ex('c_b3', 'גב - חתירה עם משקולות', 'גב', 3, '8', 90),
+            ex('c_b4', 'פול אובר כנגד חבל בעמידה', 'גב רחב', 2, '10', 90),
+            ex('c_b5', 'כתפיים - משיכה בפולי עליון - כתף אחורית בכבלים', 'כתף אחורית', 4, '12', 90),
         ] },
-    { id: 'sC', name: 'רגליים', exercises: [
-            ex('e_c1', 'סקוואט במוט', 'ארבע ראשי', 4, '6–8', 150),
-            ex('e_c2', 'דדליפט רומני', 'ירך אחורית', 3, '8–10', 120),
-            ex('e_c3', 'לחיצת רגליים', 'ארבע ראשי', 3, '10–12', 90),
-            ex('e_c4', 'מכרעים בהליכה', 'ישבן', 3, '10–12', 90),
-            ex('e_c5', 'כפיפת ברכיים במכונה', 'ירך אחורית', 3, '10–12', 60),
-            ex('e_c6', 'תאומים בעמידה', 'תאומים', 4, '12–15', 45),
+    { id: 'cC', name: 'ידיים', exercises: [
+            ex('c_c1', 'W יד אחורית - שכיבה עם מוט', 'יד אחורית', 3, '8', 90),
+            ex('c_c2', 'יד אחורית - פשיטת מרפקים בפולי עליון עם חבל', 'יד אחורית', 3, '12–15', 90),
+            ex('c_c3', 'יד אחורית - פשיטת מרפקים כנגד מוט/חבל בפולי יד יד', 'יד אחורית', 2, '12', 90),
+            ex('c_c4', 'יד קדמית בעמידה כנגד משקולות יד יד', 'יד קדמית', 3, '12–15', 90),
+            ex('c_c5', 'יד קדמית בכומר', 'יד קדמית', 3, '12–15', 90),
         ] },
-    { id: 'sD', name: 'כתפיים · כתף אחורית · בטן', exercises: [
-            ex('e_d1', 'לחיצת כתפיים בעמידה', 'כתפיים', 4, '6–8', 120),
-            ex('e_d2', 'הרחקה לצדדים עם משקולות', 'כתף אמצעית', 4, '12–15', 60),
-            ex('e_d3', 'פייס פול', 'כתף אחורית', 3, '12–15', 60),
-            ex('e_d4', 'פרפר הפוך במכונה', 'כתף אחורית', 3, '12–15', 60),
-            ex('e_d5', 'שרגים עם משקולות', 'טרפזים', 3, '10–12', 60),
-            ex('e_d6', 'הרמות רגליים בתלייה', 'בטן', 3, '10–15', 60),
+    { id: 'cD', name: 'רגליים', exercises: [
+            ex('c_d1', 'רגליים - סקוואט עם מוט חופשי - או בסמיט', 'ארבע ראשי', 2, '3–12', 120),
+            ex('c_d2', 'רגליים - פשיטת ברכיים כנגד מכונה ייעודית', 'ארבע ראשי', 3, '8', 90),
+            ex('c_d3', 'רגליים - כפיפת ברכיים כנגד מכונה ייעודית', 'ירך אחורית', 3, '8', 90),
+            ex('c_d4', 'רגליים - דדליפט רומני', 'ירך אחורית', 2, '8', 120),
+            ex('c_d5', 'לחיצת רגליים בשכיבה', 'ארבע ראשי', 2, '8', 90),
+            ex('c_d6', 'רגליים - תאומים בסמיט', 'תאומים', 4, '15', 60),
         ] },
 ];
 /* תבנית חלופית – פאזת "ידיים · כתפיים · חזה · רגליים" */
@@ -964,6 +966,15 @@ const FOODS = [
     food('cucumber', 'מלפפון', 'veg', 'g', 100, 25, 15, 0.7, 3.6, 0.1, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'מלפפון 100 ג׳', a: 100 }] }),
     food('tomato', 'עגבנייה', 'veg', 'g', 100, 25, 18, 0.9, 3.9, 0.2, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'עגבנייה 120 ג׳', a: 120 }] }),
     food('peppers', 'פלפל אדום', 'veg', 'g', 100, 25, 31, 1, 6, 0.3, ['parve', 'lowcarb']),
+    /* ===== פריטים מהתפריט של המאמן (ערכים כפי שמופיעים אצלו) ===== */
+    food('c_egg', 'ביצה קשה', 'dairy', 'u', 3, 1, 89.9, 7.3, 0.65, 6.15, ['protein', 'parve', 'lowcarb'], 'יחידה'),
+    food('c_tuna', 'טונה בשמן פחית', 'protein', 'g', 109, 10, 217, 29, 0, 11.2, ['protein', 'parve', 'lowcarb'], undefined, { portions: [{ l: 'פחית 109 ג׳', a: 109 }] }),
+    food('c_pita', 'פיתה לבנה (100 ג׳)', 'carbs', 'g', 100, 10, 275, 9.1, 55.7, 1.2, ['parve', 'pre'], undefined, { portions: [{ l: 'פיתה 100 ג׳', a: 100 }, { l: 'חצי 50 ג׳', a: 50 }] }),
+    food('c_whey', 'אבקת חלבון (גרם)', 'snack', 'g', 33, 1, 399, 84, 6.3, 6.3, ['protein', 'dairy', 'lowcarb', 'post'], undefined, { portions: [{ l: 'מנה 33 ג׳', a: 33 }] }),
+    food('c_fruit', 'פרי כללי', 'fruitfat', 'u', 1, 0.5, 96.2, 0.48, 25.55, 0.32, ['parve', 'pre'], 'מנה בינונית'),
+    food('c_salad', 'סלט ירקות', 'veg', 'g', 250, 25, 16, 1.25, 3.22, 0.07, ['parve', 'lowcarb'], undefined, { portions: [{ l: 'קערה 250 ג׳', a: 250 }] }),
+    food('c_pudding', 'מעדן חלבון', 'dairy', 'u', 1, 1, 199.34, 19.94, 0, 0, ['protein', 'dairy', 'lowcarb'], 'יחידה'),
+    food('c_pb', 'חמאת בוטנים טבעית b&d', 'fruitfat', 'g', 24, 4, 617, 28, 12.42, 49, ['parve'], undefined, { portions: [{ l: 'מנה 24 ג׳', a: 24 }] }),
     /* ===== פריטים מגרסאות קודמות (נשמרים לתאימות, לא מוצגים בקטלוג) ===== */
     food('banana', 'בננה', 'fruitfat', 'u', 1, 1, 105, 1.3, 27, 0.4, ['parve', 'pre'], 'בננה', { hidden: true }),
     food('apple', 'תפוח', 'fruitfat', 'u', 1, 1, 95, 0.5, 25, 0.3, ['parve', 'pre'], 'תפוח', { hidden: true }),
@@ -985,6 +996,26 @@ function defaultMeals() {
         { id: 'm6', name: 'ארוחת ערב', items: [mi('salmon', 150), mi('sweetpotato', 200), mi('salad', 150)] },
     ];
 }
+/* ---------- התוכן מהאפליקציה של המאמן ---------- */
+function coachMeals() {
+    return [
+        { id: 'm1', name: 'ארוחת בוקר', items: [mi('c_egg', 3), mi('c_tuna', 109), mi('c_pita', 100)] },
+        { id: 'm2', name: 'ארוחת ביניים', items: [mi('c_whey', 33), mi('c_fruit', 1)] },
+        { id: 'm3', name: 'ארוחת ערב', items: [mi('c_pudding', 1), mi('c_salad', 250), mi('c_pita', 100)] },
+        { id: 'm4', name: 'ארוחת שומן', items: [mi('c_pb', 24)] },
+    ];
+}
+const COACH_TARGETS = { kcal: 1800, p: 140, c: 157, f: 70 };
+/** שקילות מהאפליקציה של המאמן: תאריך, שעה, משקל */
+const COACH_WEIGHTS = [
+    ['2026-05-01', '10:43', 62.8], ['2026-05-07', '08:10', 62.4],
+    ['2026-06-22', '11:58', 63.4], ['2026-06-23', '12:30', 62.7], ['2026-06-24', '19:00', 62.7],
+    ['2026-06-25', '17:48', 62.7], ['2026-06-26', '18:23', 62.1],
+    ['2026-09-16', '14:19', 65.4], ['2026-09-17', '21:49', 64.8],
+    ['2026-10-21', '12:12', 66.6], ['2026-12-14', '15:47', 65.6],
+];
+const COACH_PROFILE = { waterGoal: 4, sleepGoal: 7, fatStart: 22, fatNow: 12, goalText: 'להגדיל מסת שריר ולהיות מפלצת!' };
+const COACH_VERSION = 1;
 
 "use strict";
 /* ============================================================
@@ -1052,7 +1083,7 @@ function defaultMeals() {
     }
     /* ---------------- חשבונות והתחברות ---------------- */
     const AUTH_ACC = 'gym.auth.accounts', AUTH_SES = 'gym.auth.session';
-    const KEY_NAMES = ['profile', 'splits', 'activeSplit', 'setLog', 'session', 'history', 'weights', 'weightGoal', 'nutri', 'meals', 'customFoods', 'steps', 'rotation'];
+    const KEY_NAMES = ['profile', 'splits', 'activeSplit', 'setLog', 'session', 'history', 'weights', 'weightGoal', 'nutri', 'meals', 'customFoods', 'steps', 'rotation', 'coachImport'];
     const nsOf = (accountId) => `gym2.${accountId}.`;
     let accounts = load(AUTH_ACC, []);
     let authSes = load(AUTH_SES, null);
@@ -1087,7 +1118,7 @@ function defaultMeals() {
     const K = {
         profile: NS + 'profile', splits: NS + 'splits', active: NS + 'activeSplit', setLog: NS + 'setLog',
         session: NS + 'session', history: NS + 'history', weights: NS + 'weights', weightGoal: NS + 'weightGoal',
-        nutri: NS + 'nutri', meals: NS + 'meals', foods: NS + 'customFoods', steps: NS + 'steps', rotation: NS + 'rotation',
+        nutri: NS + 'nutri', meals: NS + 'meals', foods: NS + 'customFoods', steps: NS + 'steps', rotation: NS + 'rotation', coach: NS + 'coachImport',
     };
     /* ---------------- מצב ---------------- */
     const isGuest = !!authSes && authSes.id === 'guest';
@@ -1115,6 +1146,32 @@ function defaultMeals() {
                 ex: r.ex.map(e => ({ exId: '', name: e.name, note: e.note || '', reps: '', sets: e.sets })) }));
             save(K.history, history);
         }
+    }
+    /* טעינה חד-פעמית של התוכן מהאפליקציה של המאמן (תוכנית, שקילות, תפריט ויעדים) */
+    if (authSes && load(K.coach, 0) < COACH_VERSION) {
+        splits = clone(DEFAULT_SPLITS);
+        activeSplit = splits[0].id;
+        rotation = null;
+        COACH_WEIGHTS.forEach(([date, time, kg]) => {
+            if (weights.some(w => w.date === date && Math.abs(w.kg - kg) < 0.05))
+                return;
+            const [hh, mm] = time.split(':').map(Number);
+            const d = new Date(date + 'T00:00:00');
+            d.setHours(hh, mm, 0, 0);
+            weights.push({ id: uid('wt'), date, kg, note: '', created: d.getTime() });
+        });
+        meals = coachMeals();
+        nutri.override = Object.assign({}, COACH_TARGETS);
+        nutri.goal = 'bulk';
+        Object.assign(profile, COACH_PROFILE);
+        save(K.splits, splits);
+        save(K.active, activeSplit);
+        save(K.rotation, rotation);
+        save(K.weights, weights);
+        save(K.meals, meals);
+        save(K.nutri, nutri);
+        save(K.profile, profile);
+        save(K.coach, COACH_VERSION);
     }
     if (ses && !splits.some(s => s.id === ses.splitId))
         ses = null;
@@ -1200,11 +1257,13 @@ function defaultMeals() {
         return r;
     }
     function recStats(r) {
-        const o = { done: 0, skip: 0, total: 0, reps: 0, vol: 0 };
+        const o = { done: 0, skip: 0, total: 0, reps: 0, vol: 0, net: 0 };
+        // net = סכום משקלים נטו של הסטים שבוצעו (בלי הכפלה בחזרות)
         r.ex.forEach(e => e.sets.forEach(s => { o.total++; if (s.st === 'done') {
             o.done++;
             o.reps += s.reps;
             o.vol += s.kg * s.reps;
+            o.net += s.kg;
         }
         else
             o.skip++; }));
@@ -1301,6 +1360,7 @@ function defaultMeals() {
         const t = todayStr();
         if (nutri.date !== t) {
             meals.forEach(m => m.items.forEach(it => { it.eaten = false; }));
+            nutri.water = 0;
             nutri.date = t;
             saveNutri();
             saveMeals();
@@ -1952,10 +2012,10 @@ function defaultMeals() {
         const title = pct >= 90 ? 'אימון מושלם, אלוף!' : pct >= 60 ? 'עבודה חזקה!' : 'כל אימון נחשב!';
         const pool = HYPE[pct >= 90 ? 'top' : pct >= 60 ? 'mid' : 'low'];
         const hype = pool[seedOf(rec.id) % pool.length];
-        const cmp = liftComparison(s.vol);
+        const cmp = liftComparison(s.net);
         const R = 84, C = 2 * Math.PI * R;
         const tiles = [
-            { i: 'barbell', v: fmt(Math.round(wOut(s.vol))), l: `משקל כולל (${WU()})` },
+            { i: 'barbell', v: fmt(Math.round(wOut(s.net))), l: `משקל כולל (${WU()})` },
             { i: 'rep', v: fmt(s.reps), l: 'סה״כ חזרות' },
             { i: 'list', v: `${s.done}/${s.total}`, l: 'סה״כ סטים' },
             { i: 'clock', v: dur(rec.end - rec.start), l: 'זמן' },
@@ -1967,7 +2027,7 @@ function defaultMeals() {
       <div class="ringw"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0D595"/><stop offset="1" stop-color="#A8823A"/></linearGradient></defs>
         <circle class="bgc" cx="100" cy="100" r="${R}"/><circle class="fgc" id="ringFg" cx="100" cy="100" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
         <div class="ctr"><small>זמן כולל</small><b>${dur(rec.end - rec.start)}</b><span><bdi dir="ltr">${pct}%</bdi> הושלם</span></div></div>
-      <section class="cmp"><span class="cic">${icon('barbell')}</span><div><small>${s.vol > 0 ? 'הרמת היום משקל של' : 'משקל כולל'}</small><b>${cmp.big}</b><p>${cmp.line}</p></div></section>
+      <section class="cmp"><span class="cic">${icon('barbell')}</span><div><small>${s.net > 0 ? 'הרמת היום משקל של' : 'משקל כולל'}</small><b>${cmp.big}</b><p>${cmp.line}</p></div></section>
       <div class="tiles">${tiles.map(t => `<div class="tile">${icon(t.i)}<b>${t.v}</b><small>${t.l}</small></div>`).join('')}</div>
       <button class="det-btn" data-act="details" aria-expanded="false"><span>הצג פרטים</span>${icon('chev')}</button>
       <div class="det" id="det">${rec.ex.map(e => `<article><h3>${esc(e.name)}</h3><table>${e.sets.map((x, i) => `<tr><td>סט ${pad(i + 1)}</td><td>${x.st === 'done' ? `${fw(x.kg)} ${WU()}` : '—'}</td><td>${x.st === 'done' ? `${x.reps} חזרות` : '—'}</td><td class="${x.st === 'done' ? 'd-ok' : 'd-sk'}">${x.st === 'done' ? 'בוצע' : 'דולג'}</td></tr>`).join('')}</table>${e.note ? `<p class="dn">הערה: ${esc(e.note)}</p>` : ''}</article>`).join('')}</div>
@@ -2000,7 +2060,7 @@ function defaultMeals() {
             return `<button class="hrow" data-act="openRecord" data-id="${r.id}">
         <span class="hd">${fmtTs(r.end, { day: 'numeric', month: 'short' })}<small>${fmtTs(r.end, { weekday: 'short' })}</small></span>
         <span class="hn"><b>${esc(r.splitName)}</b><small>${dur(r.end - r.start)} · ${s.done}/${s.total} סטים</small></span>
-        <span class="hv">${fmt(Math.round(wOut(s.vol)))}<small>${WU()}</small></span>${icon('chev')}</button>`;
+        <span class="hv">${fmt(Math.round(wOut(s.net)))}<small>${WU()}</small></span>${icon('chev')}</button>`;
         }).join('')}</div>`;
     }
     /* ================= ניהול אימונים ================= */
@@ -2196,6 +2256,7 @@ function defaultMeals() {
       ${!auto.fromLog && !nutri.override ? `<label class="fld inline"><span>משקל לחישוב היעדים (${WU()})</span><input class="inp" data-in="fallbackKg" inputmode="decimal" placeholder="0" value="${nutri.fallbackKg ? round(wOut(nutri.fallbackKg), 1) : ''}"></label>` : ''}
       <div class="macs">${macro('p', 'חלבון', 'ג׳', true)}${macro('kcal', 'קלוריות', 'קק״ל')}${macro('c', 'פחמימות', 'ג׳')}${macro('f', 'שומנים', 'ג׳')}</div>
       <p class="legend"><i class="lg-ea"></i>נאכל היום <i class="lg-pl"></i>מתוכנן בתפריט</p>
+      ${waterCard()}
       <div class="ovr">
         <button class="btn sm" data-act="toggleOverride" aria-expanded="${overrideOpen}">${icon('edit')}${nutri.override ? 'עריכת יעדים ידניים' : 'קביעת יעדים ידנית'}</button>
         ${nutri.override ? `<button class="btn sm" data-act="clearOverride">${icon('rep')}חזרה לחישוב אוטומטי</button>` : ''}
@@ -2206,10 +2267,17 @@ function defaultMeals() {
       <p class="formula">החישוב: חלבון ${g.proteinPerKg} ג׳ לק״ג, קלוריות ${g.kcalPerKg} לק״ג, שומן ${g.fatPerKg} ג׳ לק״ג, והיתרה מפחמימות. זו הערכה כללית ולא ייעוץ תזונתי.</p>
       <div class="chips filt" role="toolbar" aria-label="סינון לפי תגית"><button class="chipb" data-act="tagFilter" data-t="" aria-pressed="${tagFilter === ''}">הכל</button>${TAG_ORDER.map(k => `<button class="chipb t-${k}" data-act="tagFilter" data-t="${k}" aria-pressed="${tagFilter === k}">${TAGS[k]}</button>`).join('')}</div>
       ${meals.every(m => !m.items.length) ? `<section class="panel menu-empty"><h3 class="h3">התפריט שלך ריק</h3><p class="muted">הוסף מזונות לכל ארוחה מהמאגר, או טען תפריט לדוגמה ושנה אותו לפי הטעם שלך.</p>
-        <button class="btn gold wide" data-act="sampleMenu">${icon('fork')}טעינת תפריט לדוגמה</button></section>` : ''}
+        <button class="btn gold wide" data-act="sampleMenu">${icon('fork')}טעינת תפריט המאמן</button></section>` : ''}
       <div class="meals">${meals.map(m => renderMeal(m)).join('')}</div>
       <div class="nfoot"><button class="btn" data-act="customFood">${icon('plus')}מזון חדש למאגר</button><button class="btn" data-act="resetDay">${icon('rep')}איפוס סימוני היום</button>
-        ${meals.some(m => m.items.length) ? `<button class="btn" data-act="sampleMenu">${icon('fork')}תפריט לדוגמה</button><button class="btn" data-act="clearMenu">${icon('trash')}ניקוי התפריט</button>` : ''}</div>`;
+        ${meals.some(m => m.items.length) ? `<button class="btn" data-act="sampleMenu">${icon('fork')}תפריט המאמן</button><button class="btn" data-act="clearMenu">${icon('trash')}ניקוי התפריט</button>` : ''}</div>`;
+    }
+    /** כרטיס מים – באותו סגנון של כרטיסי המאקרו */
+    function waterCard() {
+        const goal = profile.waterGoal || 0, w = nutri.water || 0;
+        return `<div class="mac big water"><div class="mh"><span>מים</span><b><bdi dir="ltr">${fmt(w, 2)}</bdi><small>/${goal ? fmt(goal, 2) : '0'} ל׳</small></b></div>
+      <div class="mtrack"><i class="ea" style="width:${goal ? Math.min(100, (w / goal) * 100) : 0}%"></i></div>
+      <div class="wbtns"><button class="btn sm" data-act="water" data-d="-0.25" aria-label="הורדת כוס מים">${icon('minus')}</button><small class="ml">כוס = 250 מ״ל${goal ? ` · נותרו ${fmt(Math.max(goal - w, 0), 2)} ל׳` : ''}</small><button class="btn sm" data-act="water" data-d="0.25" aria-label="הוספת כוס מים">${icon('plus')}</button></div></div>`;
     }
     function renderMeal(m) {
         const tot = mealTotals(false, [m]);
@@ -2447,13 +2515,26 @@ function defaultMeals() {
     /* --- עדכון צעדים מכתובת ה-URL (קיצור דרך של iOS) ---
        נתמכים: ?steps=8432&date=2026-12-05  וגם  #steps-8432  /  #steps-8432-2026-12-05 */
     const PENDING_STEPS = 'gym.pendingSteps';
+    /** ניקוי ערך צעדים: לוקח רק את המספר הראשון, לפני ירידת שורה/רווח/תו מיותר (למשל "13704\n0" → 13704) */
+    function cleanSteps(raw) {
+        let v = raw;
+        try {
+            v = decodeURIComponent(v);
+        }
+        catch { /* כבר מפוענח */ }
+        const first = v.replace(/\r/g, '\n').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+        const m = first.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').match(/\d{1,3}(?:,\d{3})+|\d+/);
+        if (!m)
+            return null;
+        return parseInt(m[0].replace(/,/g, ''), 10);
+    }
     function readStepsFromUrl() {
         let n = null, date = todayStr();
         try {
             const q = new URLSearchParams(location.search);
             if (q.has('steps')) {
-                n = Math.round(parseFloat(String(q.get('steps')).replace(/[,\s]/g, '')));
-                const qd = q.get('date');
+                n = cleanSteps(String(q.get('steps')));
+                const qd = (String(q.get('date') || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0];
                 if (qd)
                     date = qd;
                 q.delete('steps');
@@ -2685,6 +2766,16 @@ function defaultMeals() {
         <h3 class="sh3">${icon('flag')}מטרה</h3>
         <div class="seg">${Object.keys(GOALS).map(k => `<button type="button" data-act="goal" data-g="${k}" aria-selected="${nutri.goal === k}">${GOALS[k].label}</button>`).join('')}</div>
         <p class="muted goal-desc">${GOALS[nutri.goal].desc}</p>
+        <form class="pgoals" data-form="goals">
+          <label class="fld"><span>המטרה שלי</span><input class="inp" name="goalText" maxlength="80" placeholder="למשל: להגדיל מסת שריר" value="${esc(profile.goalText || '')}"></label>
+          <div class="grid4">
+            <label class="fld"><span>יעד מים (ל׳)</span><input class="inp" name="waterGoal" inputmode="decimal" placeholder="0" value="${profile.waterGoal || ''}"></label>
+            <label class="fld"><span>יעד שינה (שעות)</span><input class="inp" name="sleepGoal" inputmode="decimal" placeholder="0" value="${profile.sleepGoal || ''}"></label>
+            <label class="fld"><span>שומן התחלתי (%)</span><input class="inp" name="fatStart" inputmode="decimal" placeholder="0" value="${profile.fatStart || ''}"></label>
+            <label class="fld"><span>שומן נוכחי (%)</span><input class="inp" name="fatNow" inputmode="decimal" placeholder="0" value="${profile.fatNow || ''}"></label>
+          </div>
+          <button class="btn gold wide" type="submit">${icon('check')}שמירת יעדים</button>
+        </form>
       </section>
 
       <section class="panel">
@@ -2898,6 +2989,7 @@ function defaultMeals() {
             saveNutri();
             rerender();
         },
+        water: (el) => { nutri.water = Math.max(0, round((nutri.water || 0) + Number(ds(el, 'd')), 2)); saveNutri(); renderNutrition(); },
         toggleOverride: () => { overrideOpen = !overrideOpen; renderNutrition(); },
         clearOverride: () => { nutri.override = null; overrideOpen = false; saveNutri(); renderNutrition(); toast('חזרה לחישוב אוטומטי'); },
         tagFilter: el => { tagFilter = ds(el, 't'); renderNutrition(); },
@@ -3039,9 +3131,9 @@ function defaultMeals() {
         }, true),
         /* תזונה – תפריט */
         sampleMenu: () => {
-            const apply = () => { meals = defaultMeals(); saveMeals(); renderNutrition(); toast('התפריט לדוגמה נטען'); };
+            const apply = () => { meals = coachMeals(); saveMeals(); renderNutrition(); toast('תפריט המאמן נטען'); };
             if (meals.some(m => m.items.length))
-                ask('לטעון תפריט לדוגמה?', 'התפריט הנוכחי יוחלף בתפריט לדוגמה.', 'טעינה', apply);
+                ask('לטעון את תפריט המאמן?', 'התפריט הנוכחי יוחלף בתפריט של המאמן.', 'טעינה', apply);
             else
                 apply();
         },
@@ -3179,6 +3271,17 @@ function defaultMeals() {
             manageOpen = sp.id;
             rerender();
             toast(id ? 'התרגיל עודכן' : 'התרגיל נוסף');
+        },
+        goals: (_f, fd) => {
+            const n = (k, max) => { const v = num(fd.get(k)); return v > 0 && v <= max ? round(v, 2) : 0; };
+            profile.goalText = String(fd.get('goalText') || '').trim().slice(0, 80);
+            profile.waterGoal = n('waterGoal', 10);
+            profile.sleepGoal = n('sleepGoal', 16);
+            profile.fatStart = n('fatStart', 70);
+            profile.fatNow = n('fatNow', 70);
+            saveProfile();
+            rerender();
+            toast('היעדים נשמרו');
         },
         weightAdd: (_f, fd) => {
             const kg = round(wIn(num(fd.get('kg'))), 2);
