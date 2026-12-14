@@ -1239,7 +1239,7 @@ const COACH_VERSION = 1;
         return st;
     }
     function sesStats() {
-        const r = { done: 0, skip: 0, total: 0, vol: 0 };
+        const r = { done: 0, skip: 0, total: 0, vol: 0, net: 0 };
         if (!ses)
             return r;
         const s = splitById(ses.splitId);
@@ -1250,6 +1250,7 @@ const COACH_VERSION = 1;
             st.forEach((v, i) => { r.total++; if (v === 'done') {
                 r.done++;
                 r.vol += num(L[i].kg) * num(L[i].reps);
+                r.net += num(L[i].kg);
             }
             else if (v === 'skip')
                 r.skip++; });
@@ -1280,7 +1281,7 @@ const COACH_VERSION = 1;
                 continue;
             let top = 0, tReps = 0, vol = 0, e1 = 0;
             done.forEach(s => {
-                vol += s.kg * s.reps;
+                vol += s.kg; // סכום משקלים נטו
                 if (s.kg > top || (s.kg === top && s.reps > tReps)) {
                     top = s.kg;
                     tReps = s.reps;
@@ -1773,7 +1774,7 @@ const COACH_VERSION = 1;
             return;
         }
         const c = sesStats();
-        box.innerHTML = `<div class="run"><div class="clk"><b id="elapsed">${dur(Date.now() - ses.start)}</b><small id="runInfo">${c.done}/${c.total} סטים · ${fmt(Math.round(wOut(c.vol)))} ${WU()} נפח</small></div><button class="end" data-act="endW">סיים אימון</button></div>`;
+        box.innerHTML = `<div class="run"><div class="clk"><b id="elapsed">${dur(Date.now() - ses.start)}</b><small id="runInfo">${c.done}/${c.total} סטים · ${fmt(Math.round(wOut(c.net)))} ${WU()} משקל</small></div><button class="end" data-act="endW">סיים אימון</button></div>`;
     }
     function startWorkout() {
         const sp = splitById(activeSplit);
@@ -1957,7 +1958,7 @@ const COACH_VERSION = 1;
       <p class="tip">${icon('spark')}${tip}</p>
       <h3 class="h3">משקל עבודה מוביל לאורך זמן</h3>
       <div class="hbars">${chron.map(x => `<div class="hb"><span class="hbv">${fw(x.top)}</span><i style="height:${Math.max(6, Math.round((x.top / maxTop) * 100))}%"></i><small>${fmtTs(x.rec.end, { day: 'numeric', month: 'numeric' })}</small></div>`).join('')}</div>
-      <table class="tbl"><thead><tr><th>תאריך</th><th>סט מוביל</th><th>נפח</th><th>סטים</th></tr></thead><tbody>
+      <table class="tbl"><thead><tr><th>תאריך</th><th>סט מוביל</th><th>משקל</th><th>סטים</th></tr></thead><tbody>
       ${h.map((x, i) => { const nx = h[i + 1]; return `<tr><td>${fmtTs(x.rec.end, { day: 'numeric', month: 'short' })}</td><td><bdi>${fw(x.top)}×${x.topReps}</bdi>${nx ? ` <small class="${x.top >= nx.top ? 'pos' : 'neg'}">${signed(wOut(x.top - nx.top))}</small>` : ''}</td><td>${fmt(Math.round(wOut(x.vol)))}</td><td>${x.done}/${x.total}</td></tr>`; }).join('')}
       </tbody></table>
       <div class="btns"><button class="btn" data-act="closeModal">סגירה</button></div></div>`);
@@ -2041,19 +2042,19 @@ const COACH_VERSION = 1;
         const el = $('v-workouts');
         const head = wHead();
         if (!history.length) {
-            el.innerHTML = head + `<div class="empty"><p>עדיין לא סיימת אימון. אחרי האימון הראשון הוא יופיע כאן, כולל נפח, סטים והתקדמות.</p><button class="btn gold" data-act="go" data-v="workouts">לאימונים</button></div>`;
+            el.innerHTML = head + `<div class="empty"><p>עדיין לא סיימת אימון. אחרי האימון הראשון הוא יופיע כאן, כולל משקל, סטים והתקדמות.</p><button class="btn gold" data-act="go" data-v="workouts">לאימונים</button></div>`;
             return;
         }
         const last = history.slice(0, 12).reverse();
-        const vols = last.map(r => recStats(r).vol);
+        const vols = last.map(r => recStats(r).net);
         const mx = Math.max(...vols, 1);
         const weekAgo = Date.now() - 7 * 864e5;
         const week = history.filter(r => r.end >= weekAgo);
-        const weekVol = week.reduce((a, r) => a + recStats(r).vol, 0);
+        const weekVol = week.reduce((a, r) => a + recStats(r).net, 0);
         el.innerHTML = head + `
-      <div class="kpis big"><div><b>${week.length}</b><small>אימונים ב-7 ימים</small></div><div><b>${fmt(Math.round(wOut(weekVol)))}</b><small>נפח שבועי (${WU()})</small></div><div><b>${history.length}</b><small>סה״כ אימונים</small></div></div>
-      <section class="panel"><h3 class="h3">נפח לפי אימון (${WU()})</h3>
-        <div class="hbars">${last.map((r, i) => `<div class="hb"><span class="hbv">${fmt(Math.round(wOut(vols[i]) / 1000 * 10) / 10, 1)}K</span><i style="height:${Math.max(6, Math.round((vols[i] / mx) * 100))}%"></i><small>${fmtTs(r.end, { day: 'numeric', month: 'numeric' })}</small></div>`).join('')}</div>
+      <div class="kpis big"><div><b>${week.length}</b><small>אימונים ב-7 ימים</small></div><div><b>${fmt(Math.round(wOut(weekVol)))}</b><small>משקל שבועי (${WU()})</small></div><div><b>${history.length}</b><small>סה״כ אימונים</small></div></div>
+      <section class="panel"><h3 class="h3">משקל לפי אימון (${WU()})</h3>
+        <div class="hbars">${last.map((r, i) => `<div class="hb"><span class="hbv">${fmt(Math.round(wOut(vols[i])))}</span><i style="height:${Math.max(6, Math.round((vols[i] / mx) * 100))}%"></i><small>${fmtTs(r.end, { day: 'numeric', month: 'numeric' })}</small></div>`).join('')}</div>
       </section>
       <div class="hlist">${history.map(r => {
             const s = recStats(r);
@@ -3415,7 +3416,7 @@ const COACH_VERSION = 1;
                     const info = document.getElementById('runInfo');
                     const c = sesStats();
                     if (info)
-                        info.textContent = `${c.done}/${c.total} סטים · ${fmt(Math.round(wOut(c.vol)))} ${WU()} נפח`;
+                        info.textContent = `${c.done}/${c.total} סטים · ${fmt(Math.round(wOut(c.net)))} ${WU()} משקל`;
                 }
                 break;
             }
